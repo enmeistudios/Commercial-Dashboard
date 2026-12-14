@@ -1032,7 +1032,8 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <div class="ytabs" id="br-mode-tabs"></div>
     <label class="wr-lbl">Period ends <input type="month" id="br-month" onchange="brPickMonth(this.value)"></label>
     <span style="flex:1"></span>
-    <button class="wr-btn primary" onclick="brExport()">Export board pack (.docx)</button>
+    <button class="wr-btn" onclick="brExportCsv()">Export data (.csv)</button>
+    <button class="wr-btn primary" id="br-export-btn" onclick="brExport()">Export board pack (.docx)</button>
   </div>
   <div class="ccs" id="br-period-label" style="margin:-4px 0 14px"></div>
 
@@ -1050,7 +1051,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   <div class="tc">
     <div class="tch"><div><div class="tct">Studio by studio</div><div class="ccs">This period · weekly rates are averaged over the weeks each studio was open · coloured tags compare against the studio's own KPI (new-studio KPIs for under 6 months)</div></div></div>
     <div class="tscroll"><table class="br-table"><thead><tr>
-      <th>Studio</th><th>MRR</th><th>Active members</th><th>New members / wk</th><th>Cancellations</th><th>Avg weekly churn</th>
+      <th>Studio</th><th>MRR</th><th>Ongoing members</th><th>New members / wk</th><th>Cancellations</th><th>Avg weekly churn</th>
       <th>Classes / day</th><th>Avg paid visit %</th><th>% direct</th><th>Intro offers / wk</th><th>Intro conv.</th>
     </tr></thead><tbody id="br-studio-body"></tbody></table></div>
   </div>
@@ -1061,12 +1062,12 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   </div>
 
   <div class="cr cr2">
-    <div class="cc"><div class="cch"><div><div class="cct">Studio ramp-up: active members</div><div class="ccs">Each studio by month since opening (M1 = opening month) · month-end active memberships</div></div></div><div class="h260"><canvas id="chartBrRampMembers"></canvas></div></div>
+    <div class="cc"><div class="cch"><div><div class="cct">Studio ramp-up: ongoing members</div><div class="ccs">Each studio by month since opening (M1 = opening month) · month-end ongoing members</div></div></div><div class="h260"><canvas id="chartBrRampMembers"></canvas></div></div>
     <div class="cc"><div class="cch"><div><div class="cct">Studio ramp-up: avg paid visit %</div><div class="ccs">Each studio by month since opening · dashed points = new-studio KPI (58% by M3, 68% by M6)</div></div></div><div class="h260"><canvas id="chartBrRampPaid"></canvas></div></div>
   </div>
 
   <div class="cr cr2">
-    <div class="cc"><div class="cch"><div><div class="cct">Membership mix</div><div class="ccs">Share of month-end active memberships by tier · all studios · last 12 months</div></div></div><div class="h260"><canvas id="chartBrMix"></canvas></div></div>
+    <div class="cc"><div class="cch"><div><div class="cct">Membership mix</div><div class="ccs">Share of month-end ongoing members by tier · all studios · last 12 months</div></div></div><div class="h260"><canvas id="chartBrMix"></canvas></div></div>
     <div class="tc" style="margin-bottom:0">
       <div class="tch"><div><div class="tct">Membership mix at period end</div><div class="ccs" id="br-mix-sub"></div></div></div>
       <div class="tscroll"><table class="br-table"><thead><tr><th>Tier</th><th>Members</th><th>Share</th><th>Share a year earlier</th><th>Change</th><th>MRR</th></tr></thead><tbody id="br-mix-body"></tbody></table></div>
@@ -2838,7 +2839,7 @@ function wrZip(files) {
   const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
   const parts = [], central = []; let offset = 0;
   files.forEach(f => {
-    const name = wrUtf8(f.name), data = wrUtf8(f.text), crc = wrCrc32(data);
+    const name = wrUtf8(f.name), data = f.bytes || wrUtf8(f.text), crc = wrCrc32(data);
     const local = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
     parts.push(local, name, data);
     central.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
@@ -2865,15 +2866,16 @@ function wrBuildDocx(studios, withOverall) {
   return wrDocxPackage(body.join(''), false);
 }
 // Wraps document body XML into a .docx (A4; landscape for the board pack).
-function wrDocxPackage(bodyXml, landscape) {
+function wrDocxPackage(bodyXml, landscape, images = []) {
   const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const pgSz = landscape ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : `<w:pgSz w:w="${WR_PAGE_W}" w:h="16838"/>`;
-  const documentXml = `${H}<w:document xmlns:w="${WR_W_NS}"><w:body>${bodyXml}<w:sectPr>${pgSz}<w:pgMar w:top="${WR_MARGIN}" w:right="${WR_MARGIN}" w:bottom="${WR_MARGIN}" w:left="${WR_MARGIN}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const documentXml = `${H}<w:document xmlns:w="${WR_W_NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${bodyXml}<w:sectPr>${pgSz}<w:pgMar w:top="${WR_MARGIN}" w:right="${WR_MARGIN}" w:bottom="${WR_MARGIN}" w:left="${WR_MARGIN}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   return wrZip([
-    { name: '[Content_Types].xml', text: `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
+    { name: '[Content_Types].xml', text: `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
     { name: '_rels/.rels', text: `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
     { name: 'word/document.xml', text: documentXml },
-    { name: 'word/_rels/document.xml.rels', text: `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>` },
+    { name: 'word/_rels/document.xml.rels', text: `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${images.map(im => `<Relationship Id="${im.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${im.name}"/>`).join('')}</Relationships>` },
+    ...images.map(im => ({ name: `word/media/${im.name}`, bytes: im.bytes })),
     { name: 'word/numbering.xml', text: `${H}<w:numbering xmlns:w="${WR_W_NS}"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="260"/></w:pPr><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>` },
     { name: 'word/styles.xml', text: `${H}<w:styles xmlns:w="${WR_W_NS}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>` },
   ]);
@@ -2951,11 +2953,12 @@ function brInit() {
 }
 
 // ── building blocks (each takes a studio or WR_ALL, and a start/end ISO date) ──
-// Membership_History is a weekly snapshot: MRR / active / frozen are read from the LAST weekly snapshot in the
+// Membership_History is a weekly snapshot: MRR / ongoing members / frozen are read from the LAST weekly snapshot in the
 // period (they're levels, not flows); new memberships and cancellations are summed over the weeks; churn is the
 // average of each week's own rate -- the same rules as the Membership Health pages.
 function brMembership(studio, start, end) {
-  const inS = wrPick(studio);
+  // All studios = every row, exactly as Membership Health → Overview with the studio filter on "All".
+  const inS = studio === WR_ALL ? (() => true) : wrPick(studio);
   const rows = HISTORY_ROWS.filter(r => inS(r.studio) && wrDay(r.week) >= start && wrDay(r.week) <= end);
   if (!rows.length) return null;
   const weekly = aggregateByWeek(rows);
@@ -3049,7 +3052,7 @@ function brChange(unit, cur, base, good) {
 
 const BR_METRICS = [
   { key: 'mrr', label: 'MRR (end of period)', unit: 'gbp', good: true, get: d => d.mem && d.mem.mrr },
-  { key: 'active', label: 'Active memberships (end of period)', unit: 'count', good: true, get: d => d.mem && d.mem.active },
+  { key: 'active', label: 'Ongoing members (end of period)', unit: 'count', good: true, get: d => d.mem && d.mem.active },
   { key: 'newmem', label: 'New memberships', unit: 'count', good: true, get: d => d.mem && d.mem.added },
   { key: 'cancelled', label: 'Membership cancellations', unit: 'count', good: 'down', get: d => d.mem && d.mem.cancelled },
   { key: 'churn', label: 'Avg weekly churn rate', unit: 'pct', good: 'down', get: d => d.mem && d.mem.churn },
@@ -3235,7 +3238,8 @@ function brRenderCharts(M) {
 function brNotesHtml() {
   return [
     '<strong>MRR</strong> — monthly recurring revenue at the last weekly membership snapshot in the period, excluding frozen memberships (the same definition as Membership Health → Revenue).',
-    '<strong>Active memberships</strong> — ongoing memberships at that same snapshot. <strong>New memberships</strong> and <strong>cancellations</strong> are summed over the weekly snapshots in the period and exclude upgrades, downgrades, studio switches and renewals. Summer Strong and other excluded products are left out as on Membership Health.',
+    '<strong>Ongoing members</strong> — the same number as Membership Health → Overview: memberships whose status is active, frozen, payment failure, ding failure or pending (pending activation or pending start date, counted from the purchase date), at the last weekly snapshot in the period. Ended memberships (cancelled, terminated, done, converted) are not counted. It counts memberships, not people, under the studio where each was purchased; the all-studios total also includes memberships with no purchase location, so it can be slightly more than the studios added up. To check it, set the Overview to "Last Month" with all studios and all tiers.',
+    '<strong>New memberships</strong> and <strong>cancellations</strong> are summed over the weekly snapshots in the period and exclude upgrades, downgrades, studio switches and renewals. Summer Strong and other excluded products are left out as on Membership Health.',
     '<strong>Avg weekly churn rate</strong> — the average of each week\'s own churn rate (cancellations ÷ active that week), never cancellations ÷ a starting count.',
     '<strong>Intro offers sold</strong> — by purchase date. The all-studios figure includes offers not tied to one studio (e.g. Welcome 3); a single studio\'s figure counts only its own. <strong>Conversion</strong> — the share of those buyers who have since become members or bought a pack of 5+ classes; recent buyers are still converting, so the latest month reads low.',
     '<strong>Classes, attendance, avg paid visit %, % direct bookings</strong> — the same per-class rules as Class Performance and the Weekly Studio Report (Recovery Boots and Full Body excluded; paid visit % is the average of each class\'s %; direct share = direct paid visits ÷ all paid visits).',
@@ -3284,14 +3288,24 @@ function brBuildDocx() {
     return { text: `${txt}  (KPI ${unit === 'pct' ? t + '%' : t})`, ...(() => { const s = wrKpiStatus(v, t); const pc = WR_PILL_X[s]; return { fill: pc[0], color: pc[1] }; })() };
   };
   const stW = [2638, 1300, 1100, 1550, 1150, 1150, 1050, 1650, 1050, 1550, 1150];
-  b.push(brDocxTable(['Studio', 'MRR', 'Active', 'New members / wk', 'Cancel-lations', 'Avg weekly churn', 'Classes / day', 'Avg paid visit %', '% direct', 'Intro offers / wk', 'Intro conv.'],
+  b.push(brDocxTable(['Studio', 'MRR', 'Ongoing members', 'New members / wk', 'Cancel-lations', 'Avg weekly churn', 'Classes / day', 'Avg paid visit %', '% direct', 'Intro offers / wk', 'Intro conv.'],
     M.studioRows.map(r => !r.open ? [`${r.studio} — opening soon`, '—', '—', '—', '—', '—', '—', '—', '—', '—', '—'] : [
       { text: `${r.studio} (${r.stage})`, bold: true }, brGbp(r.mrr), brFmt('count', r.active),
       tag(r.newPw, r.kpi && r.kpi.members, 'count', 'dec'), brFmt('count', r.cancelled), brFmt('pct', r.churn), brFmt('dec', r.perDay),
       tag(r.paid, r.kpi && r.kpi.paid, 'pct', 'pct'), brFmt('pct', r.direct), tag(r.introPw, r.kpi && r.kpi.intro, 'count', 'dec'), brFmt('pct', r.conv)]), stW));
 
+  b.push(brDocxHeading('Trends', { pageBreak: true }));
+  const chartsXml = brDocxCharts([
+    ['chartBrMrr', 'MRR by studio', 'Month-end MRR (excludes frozen) · last 12 months'],
+    ['chartBrIntro', 'Intro offers and conversion', 'Offers sold per month and the share who converted'],
+    ['chartBrRampMembers', 'Studio ramp-up: ongoing members', 'By month since opening (M1 = opening month)'],
+    ['chartBrRampPaid', 'Studio ramp-up: avg paid visit %', 'By month since opening · KPI 58% by M3, 68% by M6'],
+    ['chartBrMix', 'Membership mix', 'Share of ongoing members by tier · last 12 months'],
+  ], W);
+  b.push(chartsXml.xml);
+
   if (M.mix.length) {
-    b.push(brDocxHeading(`Membership mix — ${M.mixAsOf}`));
+    b.push(brDocxHeading(`Membership mix — ${M.mixAsOf}`, { pageBreak: true }));
     b.push(brDocxTable(['Tier', 'Members', 'Share', 'Share 12 months earlier', 'Change', 'MRR'],
       M.mix.map(r => [r.tier, brFmt('count', r.active), brFmt('pct', r.share), brFmt('pct', r.lyShare), { text: r.ch.text }, brGbp(r.mrr)]), [4538, 2000, 2000, 2800, 1800, 2000]));
   }
@@ -3310,12 +3324,105 @@ function brBuildDocx() {
   b.push(brDocxHeading('Definitions'));
   const tmp = document.createElement('div'); tmp.innerHTML = brNotesHtml();
   [...tmp.querySelectorAll('p')].forEach(p => b.push(wrP(wrRun(p.textContent, { size: 18, color: WR_X.grey }), { after: 60 })));
-  return wrDocxPackage(b.join(''), true);
+  return wrDocxPackage(b.join(''), true, chartsXml.images);
 }
 function brExport() {
   brInit();
+  if (!document.getElementById('page-br-board').classList.contains('active') || !charts.chartBrMrr) renderBoardReport();
   const { cur } = brPeriods();
   wrDownload(`Enmei_board_report_${cur.startYm}_to_${cur.endYm}.docx`, brBuildDocx());
+}
+
+// Charts for the Word export: each dashboard chart is redrawn off-screen in light colours (dark text, white
+// background) so it prints well, then embedded as a PNG.
+function brCloneCfg(v) {
+  if (Array.isArray(v)) return v.map(brCloneCfg);
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { const o = {}; for (const k in v) o[k] = brCloneCfg(v[k]); return o; }
+  return v;
+}
+function brChartPng(id, w = 1400, h = 640) {
+  const live = charts[id];
+  if (!live) return null;
+  const src = live.config._config || live.config;
+  const cfg = { type: src.type, data: JSON.parse(JSON.stringify(src.data)), options: brCloneCfg(src.options || {}) };
+  const o = cfg.options;
+  o.responsive = false; o.animation = false; o.devicePixelRatio = 1;
+  o.plugins = o.plugins || {};
+  o.plugins.legend = { ...(o.plugins.legend || {}), labels: { ...((o.plugins.legend || {}).labels || {}), color: '#333333', font: { size: 18 } } };
+  Object.values(o.scales || {}).forEach(sc => {
+    sc.ticks = { ...(sc.ticks || {}), color: '#444444', font: { size: 17 } };
+    if (!sc.grid || sc.grid.display !== false) sc.grid = { ...(sc.grid || {}), color: '#e6e6e6' };
+  });
+  cfg.data.datasets.forEach(ds => { if (ds.borderColor === C.text2) { ds.borderColor = '#555555'; ds.backgroundColor = '#555555'; } if (ds.type === 'line' || cfg.type === 'line') { ds.borderWidth = 3; ds.pointRadius = Math.max(ds.pointRadius || 0, 3); } });
+  cfg.plugins = [{ id: 'brWhite', beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.restore(); } }];
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.style.cssText = `position:fixed;left:-99999px;top:0;width:${w}px;height:${h}px`;
+  document.body.appendChild(canvas);
+  let bytes = null;
+  try {
+    const ch = new Chart(canvas, cfg);
+    const bin = atob(canvas.toDataURL('image/png').split(',')[1]);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    ch.destroy();
+  } catch (e) { console.warn('Board export: chart', id, 'not exported:', e); }
+  canvas.remove();
+  return bytes ? { bytes, w, h } : null;
+}
+function brDocxImageRun(rid, n, cx, cy) {
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Chart ${n}"/>` +
+    `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+    `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="chart${n}.png"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+// Two charts per row, in a borderless table. Returns { xml, images }.
+function brDocxCharts(list, contentW) {
+  const images = [], cells = [];
+  const colW = Math.floor(contentW / 2), imgW = colW - 200;
+  list.forEach(([id, title, sub]) => {
+    const png = brChartPng(id);
+    const paras = [wrP(wrRun(title, { bold: true, size: 22 }), { after: 0 }), wrP(wrRun(sub, { size: 17, color: WR_X.grey }), { after: 60 })];
+    if (png) {
+      const n = images.length + 1, rid = `rIdImg${n}`;
+      images.push({ rid, name: `chart${n}.png`, bytes: png.bytes });
+      const cx = imgW * 635, cy = Math.round(cx * png.h / png.w);
+      paras.push(wrP(brDocxImageRun(rid, n, cx, cy), { after: 200 }));
+    } else paras.push(wrP(wrRun('Chart not available', { size: 18, color: WR_X.grey }), { after: 200 }));
+    cells.push(`<w:tc><w:tcPr><w:tcW w:w="${colW}" w:type="dxa"/></w:tcPr>${paras.join('')}</w:tc>`);
+  });
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 2) rows.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells[i]}${cells[i + 1] || `<w:tc><w:tcPr><w:tcW w:w="${colW}" w:type="dxa"/></w:tcPr><w:p/></w:tc>`}</w:tr>`);
+  const xml = `<w:tbl><w:tblPr><w:tblW w:w="${colW * 2}" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${colW}"/><w:gridCol w:w="${colW}"/></w:tblGrid>${rows.join('')}</w:tbl>`;
+  return { xml, images };
+}
+
+// Every table on the page as one CSV (sections separated by a blank line) -- for slides or a spreadsheet.
+function brExportCsv() {
+  const M = brModel(), { per } = M;
+  const q = v => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const num = (unit, v) => v == null || !isFinite(v) ? '' : unit === 'gbp' ? Math.round(v) : unit === 'pct' || unit === 'dec' ? +v.toFixed(1) : Math.round(v);
+  const out = [];
+  const add = row => out.push(row.map(q).join(','));
+  add([`Enmei board report — ${per.cur.label}`]); add([]);
+  add(['KPI scorecard — all studios']);
+  add(['Metric', per.cur.label].concat(per.prv ? [per.prv.label, 'vs previous'] : []).concat([per.ly.label, 'vs last year']));
+  M.score.forEach(m => add([m.label, num(m.unit, m.cur)].concat(per.prv ? [num(m.unit, m.prv), m.chPrv.text.replace(/[▲▼] /, '')] : []).concat([num(m.unit, m.ly), m.chLy.text.replace(/[▲▼] /, '')])));
+  add([]); add([`Studio by studio — ${per.cur.label}`]);
+  add(['Studio', 'Stage', 'MRR (£)', 'Ongoing members', 'New members / wk', 'New members KPI / wk', 'Cancellations', 'Avg weekly churn %', 'Classes / day', 'Avg paid visit %', 'Paid visit % KPI', '% direct', 'Intro offers / wk', 'Intro offers KPI / wk', 'Intro conversion %']);
+  M.studioRows.forEach(r => { const k = r.kpi || {}; add([r.studio, r.stage, num('gbp', r.mrr), num('count', r.active), num('dec', r.newPw), k.members, num('count', r.cancelled), num('pct', r.churn), num('dec', r.perDay), num('pct', r.paid), k.paid, num('pct', r.direct), num('dec', r.introPw), k.intro, num('pct', r.conv)]); });
+  if (M.mix.length) {
+    add([]); add([`Membership mix — ${M.mixAsOf}`]);
+    add(['Tier', 'Members', 'Share %', 'Share a year earlier %', 'MRR (£)']);
+    M.mix.forEach(r => add([r.tier, r.active, num('pct', r.share), num('pct', r.lyShare), num('gbp', r.mrr)]));
+  }
+  [['Financials', BR_FIN_ROWS], ['Black Friday', BR_BF_ROWS]].forEach(([t, tab]) => { if (!tab) return; add([]); add([t]); add(tab.cols); tab.rows.forEach(r => add(r.map(brCellText))); });
+  const blob = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `Enmei_board_report_${per.cur.startYm}_to_${per.cur.endYm}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 
