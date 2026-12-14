@@ -986,10 +986,6 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <div class="tscroll" id="br-fin-wrap"></div>
   </div>
 
-  <div class="tc">
-    <div class="tch"><div><div class="tct">Black Friday</div><div class="ccs" id="br-bf-sub"></div></div></div>
-    <div class="tscroll" id="br-bf-wrap"></div>
-  </div>
 
   <div class="cr cr2">
     <div class="cc">
@@ -2873,12 +2869,11 @@ function wrExport(kind) {
 // the last 3 months, year to date or the last 12 months) compared with the
 // period before and the same period last year.
 //
-// Two optional tabs in the same Sheet are shown as they are, if they exist
-// (any columns, first column = the row label): BR_FIN_TAB for P&L lines and
-// BR_BF_TAB for Black Friday. Rename the constants to point at other tabs.
+// One optional tab in the same Sheet is shown as it is, if it exists (any
+// columns, first column = the row label): BR_FIN_TAB for P&L lines. Rename the
+// constant to point at another tab.
 const BR_FIN_TAB = 'Board_Financials';
-const BR_BF_TAB = 'Board_BlackFriday';
-let BR_FIN_ROWS = null, BR_BF_ROWS = null;   // { cols, rows } in the tab's own column order; null = the tab doesn't exist (yet)
+let BR_FIN_ROWS = null;   // { cols, rows } in the tab's own column order; null = the tab doesn't exist (yet)
 // Keeps the Sheet's column order (a plain object would move headers like "2025" to the front).
 function brOrderedTable(table) {
   if (!table || !table.cols || !table.rows || !table.rows.length) return null;
@@ -3119,7 +3114,6 @@ function renderBoardReport() {
 
   // Optional tabs
   brRenderOptional('br-fin', BR_FIN_ROWS, BR_FIN_TAB, 'P&L lines by month or studio, e.g. Line | Nov 2026 | Budget | Nov 2025 (revenue, four-wall contribution, EBITDA, head office, cash).');
-  brRenderOptional('br-bf', BR_BF_ROWS, BR_BF_TAB, 'one row per measure, e.g. Measure | 2025 | 2026 (revenue, credit packs sold, gift cards sold, new vs existing customers).');
 
   brRenderCharts(M);
   document.getElementById('br-notes').innerHTML = brNotesHtml();
@@ -3283,7 +3277,6 @@ function brBuildDocx() {
     b.push(brDocxTable(cols, t.rows.map(r => r.map(brCellText)), widths));
   };
   optional('Financials', BR_FIN_ROWS);
-  optional('Black Friday', BR_BF_ROWS);
 
   b.push(brDocxHeading('Risks & issues', { pageBreak: true }), brDocxNote('br-note-risks'));
   b.push(brDocxHeading('Asks of the board'), brDocxNote('br-note-asks'));
@@ -3383,7 +3376,7 @@ function brExportCsv() {
     add(['Tier', 'Members', 'Share %', 'Share a year earlier %', 'MRR (£)']);
     M.mix.forEach(r => add([r.tier, r.active, num('pct', r.share), num('pct', r.lyShare), num('gbp', r.mrr)]));
   }
-  [['Financials', BR_FIN_ROWS], ['Black Friday', BR_BF_ROWS]].forEach(([t, tab]) => { if (!tab) return; add([]); add([t]); add(tab.cols); tab.rows.forEach(r => add(r.map(brCellText))); });
+  [['Financials', BR_FIN_ROWS]].forEach(([t, tab]) => { if (!tab) return; add([]); add([t]); add(tab.cols); tab.rows.forEach(r => add(r.map(brCellText))); });
   const blob = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `Enmei_board_report_${per.cur.startYm}_to_${per.cur.endYm}.csv`;
@@ -4312,10 +4305,9 @@ async function init() {
     try { CP_CANCEL_DAILY_ROWS = parseGvizTable(await fetchSheet('ClassPerformance_CancellationsDaily')); }
     catch (e) { CP_CANCEL_DAILY_ROWS = []; console.warn('ClassPerformance_CancellationsDaily not available yet:', e.message); }
 
-    // Optional Board Report tabs (P&L lines, Black Friday) -- non-blocking: shown only if they exist
-    const [brFinResult, brBfResult] = await Promise.allSettled([fetchSheet(BR_FIN_TAB), fetchSheet(BR_BF_TAB)]);
+    // Optional Board Report tab (P&L lines) -- non-blocking: shown only if it exists
+    const [brFinResult] = await Promise.allSettled([fetchSheet(BR_FIN_TAB)]);
     BR_FIN_ROWS = brFinResult.status === 'fulfilled' ? brOrderedTable(brFinResult.value) : null;
-    BR_BF_ROWS = brBfResult.status === 'fulfilled' ? brOrderedTable(brBfResult.value) : null;
 
     // Class Performance tabs -- also non-blocking, same reasoning as Intro
     // Offers: a problem here shouldn't take down Membership Health etc.
