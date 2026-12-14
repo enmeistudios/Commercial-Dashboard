@@ -212,6 +212,16 @@ tbody tr:hover td{background:var(--bg3)}
 .wr-g-chg{font-size:11px;margin-top:2px;color:var(--text2)}
 .wr-g-chg.better{color:var(--teal)}.wr-g-chg.worse{color:var(--neg)}
 .wr-soon{color:var(--text3);font-size:13px}
+.br-table thead th:nth-child(n+2),.br-table tbody td:nth-child(n+2){text-align:right}
+.br-table thead th{white-space:normal;vertical-align:bottom}
+.br-table thead th:nth-child(2),.br-table thead th:nth-child(3){min-width:0}
+.br-table thead th:nth-child(n+2),.br-table tbody td:nth-child(n+2){padding-left:8px;padding-right:10px}
+.br-table tbody td:first-child{white-space:normal;min-width:150px}
+.br-table td.br-chg{font-weight:500}
+.br-table td.br-chg.better{color:var(--teal);background:var(--teal-bg)}
+.br-table td.br-chg.worse{color:var(--neg);background:var(--neg-bg)}
+.br-table .wr-pill{margin:0 0 0 4px}
+input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-size:11.5px;font-family:var(--sans);color-scheme:dark}
 .wr-ref{font-size:11.5px;color:var(--text3);margin-top:6px;line-height:1.55}
 
 
@@ -281,9 +291,10 @@ tbody tr:hover td{background:var(--bg3)}
   </div>
 
   <div class="ngroup" id="group-reports">
-    <button class="ngroup-head" onclick="toggleGroup('reports')"><span class="dot e"></span>Weekly Reports<span class="chev">▶</span></button>
+    <button class="ngroup-head" onclick="toggleGroup('reports')"><span class="dot e"></span>Reports<span class="chev">▶</span></button>
     <div class="ngroup-body">
-      <button class="ni" onclick="goTo('wr-studio',this)">Studio Report</button>
+      <button class="ni" onclick="goTo('wr-studio',this)">Weekly Studio Report</button>
+      <button class="ni" onclick="goTo('br-board',this)">Board Report</button>
     </div>
   </div>
 
@@ -1010,6 +1021,85 @@ tbody tr:hover td{background:var(--bg3)}
   </div>
 </div>
 
+<!-- ══════════════════════ BOARD REPORT ══════════════════════ -->
+<div class="page" id="page-br-board">
+  <div class="ph"><div>
+    <h1>Board <em>Report</em></h1>
+    <div class="ph-sub">Enmei · board pack · calendar-month periods, compared with the previous period and the same period last year</div>
+  </div></div>
+
+  <div class="wr-controls">
+    <div class="ytabs" id="br-mode-tabs"></div>
+    <label class="wr-lbl">Period ends <input type="month" id="br-month" onchange="brPickMonth(this.value)"></label>
+    <span style="flex:1"></span>
+    <button class="wr-btn primary" onclick="brExport()">Export board pack (.docx)</button>
+  </div>
+  <div class="ccs" id="br-period-label" style="margin:-4px 0 14px"></div>
+
+  <div class="cc" style="margin-bottom:16px">
+    <div class="cct">Headlines</div>
+    <div class="ccs">Your summary for the board. It opens the export. Use one line per point; start a line with "- " to make it a bullet.</div>
+    <div class="wr-edit" contenteditable="true" id="br-note-headlines" style="margin-top:10px"></div>
+  </div>
+
+  <div class="tc">
+    <div class="tch"><div><div class="tct">KPI scorecard · all studios</div><div class="ccs" id="br-score-sub"></div></div></div>
+    <div class="tscroll"><table class="br-table"><thead id="br-score-head"></thead><tbody id="br-score-body"></tbody></table></div>
+  </div>
+
+  <div class="tc">
+    <div class="tch"><div><div class="tct">Studio by studio</div><div class="ccs">This period · weekly rates are averaged over the weeks each studio was open · coloured tags compare against the studio's own KPI (new-studio KPIs for under 6 months)</div></div></div>
+    <div class="tscroll"><table class="br-table"><thead><tr>
+      <th>Studio</th><th>MRR</th><th>Active members</th><th>New members / wk</th><th>Cancellations</th><th>Avg weekly churn</th>
+      <th>Classes / day</th><th>Avg paid visit %</th><th>% direct</th><th>Intro offers / wk</th><th>Intro conv.</th>
+    </tr></thead><tbody id="br-studio-body"></tbody></table></div>
+  </div>
+
+  <div class="cr cr2">
+    <div class="cc"><div class="cch"><div><div class="cct">MRR by studio</div><div class="ccs">Month-end MRR (excludes frozen) · last 12 months</div></div></div><div class="h260"><canvas id="chartBrMrr"></canvas></div></div>
+    <div class="cc"><div class="cch"><div><div class="cct">Intro offers and conversion</div><div class="ccs">Offers sold per month (bars) and the share of those buyers who converted (line)</div></div></div><div class="h260"><canvas id="chartBrIntro"></canvas></div></div>
+  </div>
+
+  <div class="cr cr2">
+    <div class="cc"><div class="cch"><div><div class="cct">Studio ramp-up: active members</div><div class="ccs">Each studio by month since opening (M1 = opening month) · month-end active memberships</div></div></div><div class="h260"><canvas id="chartBrRampMembers"></canvas></div></div>
+    <div class="cc"><div class="cch"><div><div class="cct">Studio ramp-up: avg paid visit %</div><div class="ccs">Each studio by month since opening · dashed points = new-studio KPI (58% by M3, 68% by M6)</div></div></div><div class="h260"><canvas id="chartBrRampPaid"></canvas></div></div>
+  </div>
+
+  <div class="cr cr2">
+    <div class="cc"><div class="cch"><div><div class="cct">Membership mix</div><div class="ccs">Share of month-end active memberships by tier · all studios · last 12 months</div></div></div><div class="h260"><canvas id="chartBrMix"></canvas></div></div>
+    <div class="tc" style="margin-bottom:0">
+      <div class="tch"><div><div class="tct">Membership mix at period end</div><div class="ccs" id="br-mix-sub"></div></div></div>
+      <div class="tscroll"><table class="br-table"><thead><tr><th>Tier</th><th>Members</th><th>Share</th><th>Share a year earlier</th><th>Change</th><th>MRR</th></tr></thead><tbody id="br-mix-body"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="tc">
+    <div class="tch"><div><div class="tct">Financials</div><div class="ccs" id="br-fin-sub"></div></div></div>
+    <div class="tscroll" id="br-fin-wrap"></div>
+  </div>
+
+  <div class="tc">
+    <div class="tch"><div><div class="tct">Black Friday</div><div class="ccs" id="br-bf-sub"></div></div></div>
+    <div class="tscroll" id="br-bf-wrap"></div>
+  </div>
+
+  <div class="cr cr2">
+    <div class="cc">
+      <div class="cct">Risks &amp; issues</div>
+      <div class="wr-edit" contenteditable="true" id="br-note-risks" style="margin-top:10px"></div>
+    </div>
+    <div class="cc">
+      <div class="cct">Asks of the board</div>
+      <div class="wr-edit" contenteditable="true" id="br-note-asks" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="cc">
+    <div class="cch"><div><div class="cct">How these numbers are defined</div></div></div>
+    <div class="ccs" style="line-height:1.65;color:var(--text2)" id="br-notes"></div>
+  </div>
+</div>
+
 <div class="page" id="page-cp-overview">
   <div class="ph"><div>
     <h1>Class Performance <em>Overview</em></h1>
@@ -1280,6 +1370,7 @@ function goTo(pageName, btn) {
   if (pageName === 'cp-overview') renderClassPerformance();
   if (pageName === 'cp-coaches') renderCoachPerformance();
   if (pageName === 'wr-studio') renderWeeklyReport();
+  if (pageName === 'br-board') renderBoardReport();
 }
 function toggleGroup(groupName) {
   document.getElementById('group-' + groupName).classList.toggle('open');
@@ -2771,8 +2862,13 @@ function wrBuildDocx(studios, withOverall) {
     const e = WR.edits[wrKey(d.studio)] || {};
     body.push(wrDocxSection(d, e.summary != null ? e.summary : d.summary, e.commentary || '', withOverall || i > 0));
   });
+  return wrDocxPackage(body.join(''), false);
+}
+// Wraps document body XML into a .docx (A4; landscape for the board pack).
+function wrDocxPackage(bodyXml, landscape) {
   const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const documentXml = `${H}<w:document xmlns:w="${WR_W_NS}"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${WR_PAGE_W}" w:h="16838"/><w:pgMar w:top="${WR_MARGIN}" w:right="${WR_MARGIN}" w:bottom="${WR_MARGIN}" w:left="${WR_MARGIN}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const pgSz = landscape ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : `<w:pgSz w:w="${WR_PAGE_W}" w:h="16838"/>`;
+  const documentXml = `${H}<w:document xmlns:w="${WR_W_NS}"><w:body>${bodyXml}<w:sectPr>${pgSz}<w:pgMar w:top="${WR_MARGIN}" w:right="${WR_MARGIN}" w:bottom="${WR_MARGIN}" w:left="${WR_MARGIN}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   return wrZip([
     { name: '[Content_Types].xml', text: `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>` },
     { name: '_rels/.rels', text: `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
@@ -2798,6 +2894,430 @@ function wrExport(kind) {
   const name = single ? WR.view.replace(/\s+/g, '_') : 'all_studios';
   wrDownload(`Enmei_weekly_report_${name}_${cur.start}_to_${cur.end}.docx`, wrBuildDocx(studios, !single));
 }
+
+// ════════════════════════════════════════════════════════════════
+// BOARD REPORT
+// ════════════════════════════════════════════════════════════════
+// A board pack built entirely from the tabs the daily pipelines already
+// write -- no new pipeline. Every number reuses an existing definition:
+// MRR / members / churn as on Membership Health, paid visit % and direct
+// bookings as on Class Performance and the Weekly Studio Report, intro
+// conversion via ioConversionOf(). Periods are calendar months (one month,
+// the last 3 months, year to date or the last 12 months) compared with the
+// period before and the same period last year.
+//
+// Two optional tabs in the same Sheet are shown as they are, if they exist
+// (any columns, first column = the row label): BR_FIN_TAB for P&L lines and
+// BR_BF_TAB for Black Friday. Rename the constants to point at other tabs.
+const BR_FIN_TAB = 'Board_Financials';
+const BR_BF_TAB = 'Board_BlackFriday';
+let BR_FIN_ROWS = null, BR_BF_ROWS = null;   // { cols, rows } in the tab's own column order; null = the tab doesn't exist (yet)
+// Keeps the Sheet's column order (a plain object would move headers like "2025" to the front).
+function brOrderedTable(table) {
+  if (!table || !table.cols || !table.rows || !table.rows.length) return null;
+  const cols = table.cols.map(c => c.label || c.id);
+  const rows = table.rows.map(r => cols.map((_, i) => r.c[i] ? r.c[i].v : null)).filter(r => r.some(v => v != null && v !== ''));
+  return rows.length ? { cols, rows } : null;
+}
+
+const BR = { mode: 'month', endMonth: null };
+const BR_MODES = [['month', 'Month'], ['3m', 'Last 3 months'], ['ytd', 'Year to date'], ['12m', 'Last 12 months']];
+const BR_COLORS = ['#e8442a', '#2dd4bf', '#7c93c9', '#e0b341', '#b48ef0', '#9b9690', '#f08a5d', '#5aa9e6'];
+
+const brYm = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+const brShiftMonth = (ym, n) => { const [y, m] = ym.split('-').map(Number); return brYm(new Date(y, m - 1 + n, 1)); };
+const brMonthEnd = ym => { const [y, m] = ym.split('-').map(Number); return wrIso(new Date(y, m, 0)); };
+const brMonthName = ym => WR_MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
+const brCapEnd = iso => { const y = wrYesterday(); return iso > y ? y : iso; };
+const brDays = (a, b) => Math.round((wrToDate(b) - wrToDate(a)) / 864e5) + 1;
+function brPeriodFrom(startYm, endYm) {
+  return { start: startYm + '-01', end: brMonthEnd(endYm), startYm, endYm,
+    label: startYm === endYm ? brMonthName(endYm) : `${brMonthName(startYm)} – ${brMonthName(endYm)}` };
+}
+function brPeriods() {
+  const end = BR.endMonth;
+  const n = { month: 1, '3m': 3, ytd: +end.slice(5), '12m': 12 }[BR.mode];
+  const startYm = brShiftMonth(end, -(n - 1));
+  return {
+    n,
+    cur: brPeriodFrom(startYm, end),
+    // Year to date has no sensible "previous period", and for the last 12 months it IS last year -- both compare with last year only.
+    prv: (BR.mode === 'ytd' || BR.mode === '12m') ? null : brPeriodFrom(brShiftMonth(startYm, -n), brShiftMonth(end, -n)),
+    ly: brPeriodFrom(brShiftMonth(startYm, -12), brShiftMonth(end, -12)),
+  };
+}
+function brInit() {
+  if (!BR.endMonth) BR.endMonth = brShiftMonth(brYm(new Date()), -1);   // last complete month
+}
+
+// ── building blocks (each takes a studio or WR_ALL, and a start/end ISO date) ──
+// Membership_History is a weekly snapshot: MRR / active / frozen are read from the LAST weekly snapshot in the
+// period (they're levels, not flows); new memberships and cancellations are summed over the weeks; churn is the
+// average of each week's own rate -- the same rules as the Membership Health pages.
+function brMembership(studio, start, end) {
+  const inS = wrPick(studio);
+  const rows = HISTORY_ROWS.filter(r => inS(r.studio) && wrDay(r.week) >= start && wrDay(r.week) <= end);
+  if (!rows.length) return null;
+  const weekly = aggregateByWeek(rows);
+  const lastWeek = weekly[weekly.length - 1].week;
+  const endRows = rows.filter(r => r.week === lastWeek);
+  const sum = (a, k) => a.reduce((t, r) => t + (Number(r[k]) || 0), 0);
+  const byTier = {};
+  endRows.forEach(r => {
+    const t = r.tier || 'Other';
+    if (!byTier[t]) byTier[t] = { active: 0, mrr: 0 };
+    byTier[t].active += Number(r.active_count) || 0;
+    byTier[t].mrr += Number(r.active_only_revenue) || 0;
+  });
+  return { mrr: sum(endRows, 'active_only_revenue'), active: sum(endRows, 'active_count'), frozen: sum(endRows, 'frozen_count'),
+    added: sum(rows, 'new_count'), cancelled: sum(rows, 'cancelled_count'), churn: averageWeeklyChurnRate(weekly),
+    asOf: wrDay(lastWeek), byTier };
+}
+// Classes: the same per-class rules as the Weekly Studio Report (excluded classes left out, paid visit % = mean of
+// per-class %, direct share = sum of direct / sum of paid visits).
+function brClasses(studio, start, end, days) {
+  ensureCPNormalized();
+  const inS = wrPick(studio);
+  const rows = CP_NORM_ROWS.filter(r => inS(r.studio) && !r.isExcluded && r.date >= start && r.date <= end);
+  if (!rows.length) return null;
+  const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
+  const paidV = sum('paidVisits');
+  const hasSrc = CP_SESSION_ROWS.length > 0 && ('Third-Party Bookings' in CP_SESSION_ROWS[0]);
+  return {
+    classes: rows.length,
+    perDay: days > 0 ? rows.length / days : null,
+    attendance: sum('checkedIn'),
+    paid: mean(rows.map(r => r.paidPct)),
+    directPct: hasSrc && paidV > 0 ? 100 * sum('direct') / paidV : null,
+  };
+}
+let BR_IO_FIRST = null;
+function brIntro(studio, start, end) {
+  if (BR_IO_FIRST === null) BR_IO_FIRST = IO_STARTER_ROWS.reduce((m, r) => { const d = wrDay(r.intro_date); return (!m || d < m) ? d : m; }, '') || '9999';
+  if (end < BR_IO_FIRST) return null;              // before intro-offer data exists: show a dash, not a zero
+  const inS = wrPick(studio), isAll = studio === WR_ALL;
+  // The all-studios figure includes offers not tied to one studio (e.g. Welcome 3); a single studio's figure can't.
+  const rows = IO_STARTER_ROWS.filter(r => { const d = wrDay(r.intro_date); return d >= start && d <= end && (inS(r.studio) || (isAll && r.studio === 'All Studios')); });
+  const c = ioConversionOf(rows);
+  return { sold: rows.length, converted: c.converted, rate: c.rate };
+}
+function brCompute(studio, p) {
+  const end = brCapEnd(p.end);
+  const isAll = studio === WR_ALL;
+  const age = isAll ? { months: null, open: null } : wrStudioAge(studio, end);
+  const dayStart = (!isAll && age.open && age.open > p.start) ? age.open : p.start;
+  const days = end >= dayStart ? brDays(dayStart, end) : 0;
+  if (end < p.start) return { studio, p, end, age, days: 0, mem: null, cls: null, intro: null };
+  return { studio, p, end, age, days, mem: brMembership(studio, p.start, end), cls: brClasses(studio, p.start, end, days), intro: brIntro(studio, p.start, end) };
+}
+// The studio's own KPI targets, from the same WR_KPI table the Weekly Studio Report uses.
+function brKpis(studio, age) {
+  if (age.months == null) return null;
+  if (age.months < WR_KPI.newStudioMonths) {
+    const k = WR_KPI.newStudio, m = age.months;
+    return { stage: `New · ${m.toFixed(1)} months open`, members: k.membersPerWeek(m).target, paid: k.paidPct(m), intro: k.intro.target };
+  }
+  const k = WR_KPI.established;
+  return { stage: `Established · ${age.months.toFixed(0)} months open`, members: k.membersPerWeek,
+    paid: k.paidPctByStudio[studio] != null ? k.paidPctByStudio[studio] : k.paidPct, intro: k.intro };
+}
+
+// ── formatting ──
+const brGbp = v => v == null ? '—' : '£' + Math.round(v).toLocaleString('en-GB');
+function brFmt(unit, v) {
+  if (v == null || !isFinite(v)) return '—';
+  if (unit === 'gbp') return brGbp(v);
+  if (unit === 'pct') return v.toFixed(1) + '%';
+  if (unit === 'dec') return v.toFixed(1);
+  return Math.round(v).toLocaleString('en-GB');
+}
+// Money and counts change in %, percentages change in percentage points.
+function brChange(unit, cur, base, good) {
+  if (cur == null || base == null || !isFinite(cur) || !isFinite(base)) return { text: '—', cls: 'flat' };
+  const d = cur - base;
+  let text;
+  if (unit === 'pct' || unit === 'dec') {
+    if (Math.abs(d) < 0.05) return { text: '–', cls: 'flat' };
+    text = `${d > 0 ? '▲ +' : '▼ -'}${Math.abs(d).toFixed(1)}${unit === 'pct' ? 'pp' : ''}`;
+  } else {
+    if (Math.abs(d) < 0.5) return { text: '–', cls: 'flat' };
+    text = base ? `${d > 0 ? '▲ +' : '▼ -'}${Math.abs(100 * d / base).toFixed(1)}%` : (d > 0 ? '▲ from 0' : '▼');
+  }
+  const cls = !good ? 'flat' : good === 'down' ? (d > 0 ? 'worse' : 'better') : (d > 0 ? 'better' : 'worse');
+  return { text, cls };
+}
+
+const BR_METRICS = [
+  { key: 'mrr', label: 'MRR (end of period)', unit: 'gbp', good: true, get: d => d.mem && d.mem.mrr },
+  { key: 'active', label: 'Active memberships (end of period)', unit: 'count', good: true, get: d => d.mem && d.mem.active },
+  { key: 'newmem', label: 'New memberships', unit: 'count', good: true, get: d => d.mem && d.mem.added },
+  { key: 'cancelled', label: 'Membership cancellations', unit: 'count', good: 'down', get: d => d.mem && d.mem.cancelled },
+  { key: 'churn', label: 'Avg weekly churn rate', unit: 'pct', good: 'down', get: d => d.mem && d.mem.churn },
+  { key: 'intro', label: 'Intro offers sold', unit: 'count', good: true, get: d => d.intro && d.intro.sold },
+  { key: 'conv', label: 'Intro offer conversion', unit: 'pct', good: true, get: d => d.intro && d.intro.rate },
+  { key: 'classes', label: 'Classes delivered', unit: 'count', good: false, get: d => d.cls && d.cls.classes },
+  { key: 'attendance', label: 'Class attendance (check-ins)', unit: 'count', good: true, get: d => d.cls && d.cls.attendance },
+  { key: 'paid', label: 'Avg paid visit %', unit: 'pct', good: true, get: d => d.cls && d.cls.paid },
+  { key: 'direct', label: '% direct bookings', unit: 'pct', good: true, get: d => d.cls && d.cls.directPct },
+];
+
+// Everything the page and the export show, computed once per render.
+function brModel() {
+  brInit();
+  const per = brPeriods();
+  const studios = wrStudios();
+  const all = { cur: brCompute(WR_ALL, per.cur), prv: per.prv ? brCompute(WR_ALL, per.prv) : null, ly: brCompute(WR_ALL, per.ly) };
+  const score = BR_METRICS.map(m => {
+    const c = m.get(all.cur), p = all.prv ? m.get(all.prv) : null, l = m.get(all.ly);
+    return { ...m, cur: c, prv: p, ly: l, chPrv: brChange(m.unit, c, p, m.good), chLy: brChange(m.unit, c, l, m.good) };
+  });
+  const studioRows = studios.map(s => {
+    const d = brCompute(s, per.cur);
+    const k = brKpis(s, d.age);
+    const weeks = d.days / 7;
+    const perWeek = v => (v == null || weeks <= 0) ? null : v / weeks;
+    return {
+      studio: s, open: d.age.months != null, stage: k ? k.stage : 'Opening soon — no data yet',
+      mrr: d.mem && d.mem.mrr, active: d.mem && d.mem.active,
+      newPw: perWeek(d.mem && d.mem.added), cancelled: d.mem && d.mem.cancelled, churn: d.mem && d.mem.churn,
+      perDay: d.cls && d.cls.perDay, paid: d.cls && d.cls.paid, direct: d.cls && d.cls.directPct,
+      introPw: perWeek(d.intro && d.intro.sold), conv: d.intro && d.intro.rate,
+      kpi: k,
+    };
+  });
+  // Membership mix at period end vs 12 months earlier
+  const endMem = all.cur.mem, lyMem = brMembership(WR_ALL, brShiftMonth(per.cur.endYm, -12) + '-01', brMonthEnd(brShiftMonth(per.cur.endYm, -12)));
+  let mix = [];
+  if (endMem) {
+    const tot = endMem.active || 0, lyTot = lyMem ? lyMem.active : 0;
+    mix = Object.entries(endMem.byTier).map(([tier, v]) => {
+      const share = tot ? 100 * v.active / tot : null;
+      const lyShare = (lyMem && lyTot) ? 100 * ((lyMem.byTier[tier] && lyMem.byTier[tier].active) || 0) / lyTot : null;
+      return { tier, active: v.active, mrr: v.mrr, share, lyShare, ch: brChange('pct', share, lyShare, false) };
+    }).filter(r => r.active > 0 || r.mrr > 0).sort((a, b) => b.active - a.active);
+  }
+  return { per, studios, all, score, studioRows, mix, mixAsOf: endMem ? endMem.asOf : null };
+}
+
+// ── page ──
+function brSetMode(m) { BR.mode = m; renderBoardReport(); }
+function brPickMonth(v) { if (!v) return; const cur = brYm(new Date()); BR.endMonth = v > cur ? cur : v; renderBoardReport(); }
+
+function brChgCell(ch) { return `<td class="br-chg ${ch.cls}">${ch.text}</td>`; }
+function brKpiTag(value, target, unit) {
+  if (value == null || target == null) return '';
+  const st = wrKpiStatus(value, target);
+  return ` <span class="wr-pill ${st}" title="KPI">${unit === 'pct' ? target + '%' : target}</span>`;
+}
+
+function renderBoardReport() {
+  brInit();
+  const M = brModel(), { per } = M;
+  document.getElementById('br-mode-tabs').innerHTML = BR_MODES.map(([k, l]) => `<button class="ytab ${BR.mode === k ? 'active' : ''}" onclick="brSetMode('${k}')">${l}</button>`).join('');
+  document.getElementById('br-month').value = BR.endMonth;
+  const partial = brCapEnd(per.cur.end) < per.cur.end;
+  document.getElementById('br-period-label').textContent =
+    `This period: ${per.cur.label}${partial ? ` (to ${brCapEnd(per.cur.end)} — month not finished)` : ''}` +
+    (per.prv ? ` · previous period: ${per.prv.label}` : '') + ` · same period last year: ${per.ly.label}`;
+
+  // Scorecard
+  document.getElementById('br-score-head').innerHTML = `<tr><th>Metric</th><th>${wrEsc(per.cur.label)}</th>` +
+    (per.prv ? `<th>${wrEsc(per.prv.label)}</th><th>vs previous</th>` : '') + `<th>${wrEsc(per.ly.label)}</th><th>vs last year</th></tr>`;
+  document.getElementById('br-score-body').innerHTML = M.score.map(m => `<tr><td>${m.label}</td><td><strong style="color:var(--text)">${brFmt(m.unit, m.cur)}</strong></td>` +
+    (per.prv ? `<td>${brFmt(m.unit, m.prv)}</td>${brChgCell(m.chPrv)}` : '') + `<td>${brFmt(m.unit, m.ly)}</td>${brChgCell(m.chLy)}</tr>`).join('');
+  const mem = M.all.cur.mem;
+  document.getElementById('br-score-sub').textContent = mem ? `Membership levels as of the ${mem.asOf} weekly snapshot · intro offers include those not tied to a studio` : 'No membership data for this period';
+
+  // Studio table
+  document.getElementById('br-studio-body').innerHTML = M.studioRows.map(r => {
+    if (!r.open) return `<tr><td>${wrEsc(r.studio)}<div class="ms">${r.stage}</div></td>${'<td>—</td>'.repeat(10)}</tr>`;
+    const k = r.kpi || {};
+    return `<tr><td>${wrEsc(r.studio)}<div class="ms">${r.stage}</div></td>
+      <td>${brGbp(r.mrr)}</td><td>${brFmt('count', r.active)}</td>
+      <td>${brFmt('dec', r.newPw)}${brKpiTag(r.newPw, k.members, 'count')}</td>
+      <td>${brFmt('count', r.cancelled)}</td><td>${brFmt('pct', r.churn)}</td>
+      <td>${brFmt('dec', r.perDay)}</td>
+      <td>${brFmt('pct', r.paid)}${brKpiTag(r.paid, k.paid, 'pct')}</td>
+      <td>${brFmt('pct', r.direct)}</td>
+      <td>${brFmt('dec', r.introPw)}${brKpiTag(r.introPw, k.intro, 'count')}</td>
+      <td>${brFmt('pct', r.conv)}</td></tr>`;
+  }).join('');
+
+  // Mix table
+  document.getElementById('br-mix-sub').textContent = M.mixAsOf ? `Snapshot of ${M.mixAsOf}, compared with the same month a year earlier` : '';
+  document.getElementById('br-mix-body').innerHTML = M.mix.length ? M.mix.map(r => `<tr><td>${wrEsc(r.tier)}</td><td>${brFmt('count', r.active)}</td><td>${brFmt('pct', r.share)}</td><td>${brFmt('pct', r.lyShare)}</td>${brChgCell(r.ch)}<td>${brGbp(r.mrr)}</td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty-state">No membership data for this period</td></tr>`;
+
+  // Optional tabs
+  brRenderOptional('br-fin', BR_FIN_ROWS, BR_FIN_TAB, 'P&L lines by month or studio, e.g. Line | Nov 2026 | Budget | Nov 2025 (revenue, four-wall contribution, EBITDA, head office, cash).');
+  brRenderOptional('br-bf', BR_BF_ROWS, BR_BF_TAB, 'one row per measure, e.g. Measure | 2025 | 2026 (revenue, credit packs sold, gift cards sold, new vs existing customers).');
+
+  brRenderCharts(M);
+  document.getElementById('br-notes').innerHTML = brNotesHtml();
+}
+
+function brIsNum(v) { return typeof v === 'number' && isFinite(v); }
+function brCellText(v) {
+  if (v == null || v === '') return '';
+  if (brIsNum(v)) return Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-GB') : (Math.round(v * 10) / 10).toLocaleString('en-GB');
+  return /^Date\(/.test(String(v)) ? wrDay(v) : String(v);
+}
+function brRenderOptional(prefix, t, tab, hint) {
+  const wrap = document.getElementById(prefix + '-wrap'), sub = document.getElementById(prefix + '-sub');
+  if (!t) {
+    sub.textContent = '';
+    wrap.innerHTML = `<div class="empty-state" style="padding:22px 18px;text-align:left">To include this, add a tab called <strong>${wrEsc(tab)}</strong> to the dashboard Sheet, with ${wrEsc(hint)} It shows here and in the export exactly as entered.</div>`;
+    return;
+  }
+  sub.textContent = `From the ${tab} tab, as entered`;
+  wrap.innerHTML = `<table class="br-table"><thead><tr>${t.cols.map(c => `<th>${wrEsc(c)}</th>`).join('')}</tr></thead><tbody>` +
+    t.rows.map(r => `<tr>${r.map(v => `<td>${wrEsc(brCellText(v))}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+}
+
+function brRenderCharts(M) {
+  const end = BR.endMonth;
+  const months = Array.from({ length: 12 }, (_, i) => brShiftMonth(end, i - 11));
+  const studios = M.studios.filter(s => wrStudioAge(s, brCapEnd(brMonthEnd(end))).months != null);
+  const legend = { display: true, labels: { color: C.text2, boxWidth: 10, font: { size: 11 } } };
+
+  // MRR by studio, stacked
+  const mrrDs = studios.map((s, i) => ({
+    label: s, backgroundColor: BR_COLORS[i % BR_COLORS.length], borderRadius: 2, stack: 'mrr',
+    data: months.map(m => { const x = brMembership(s, m + '-01', brCapEnd(brMonthEnd(m))); return x ? Math.round(x.mrr) : null; }),
+  }));
+  mk('chartBrMrr', { type: 'bar', data: { labels: months.map(brMonthName), datasets: mrrDs },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend }, scales: { x: { ...xsc(), stacked: true }, y: { ...yscCurrency(), stacked: true } } } });
+
+  // Intro offers per month + conversion
+  const intro = months.map(m => brIntro(WR_ALL, m + '-01', brCapEnd(brMonthEnd(m))));
+  mk('chartBrIntro', { type: 'bar', data: { labels: months.map(brMonthName), datasets: [
+    { type: 'bar', label: 'Intro offers sold', data: intro.map(x => x ? x.sold : null), backgroundColor: C.slate, borderRadius: 3, yAxisID: 'y', order: 1 },
+    { type: 'line', label: 'Conversion %', data: intro.map(x => x && x.rate != null ? +x.rate.toFixed(1) : null), borderColor: C.enmei, backgroundColor: C.enmei, tension: .3, pointRadius: 3, yAxisID: 'y2', order: 0 },
+  ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend },
+    scales: { x: xsc(), y: ysc(), y2: { position: 'right', min: 0, max: 100, ticks: { color: C.text2, font: { size: 11 }, callback: v => v + '%' }, grid: { display: false } } } } });
+
+  // Ramp-up curves: every studio from its opening month
+  const MAX_M = 24;
+  const ramp = studios.map((s, i) => {
+    const open = wrStudioAge(s, brCapEnd(brMonthEnd(end))).open;
+    const startYm = open.slice(0, 7), pts = [];
+    for (let k = 0; k < MAX_M; k++) {
+      const m = brShiftMonth(startYm, k);
+      if (m > end) break;
+      const st = m + '-01', en = brCapEnd(brMonthEnd(m));
+      const mem = brMembership(s, st, en), cls = brClasses(s, st, en, 0);
+      pts.push({ active: mem ? mem.active : null, paid: cls && cls.paid != null ? +cls.paid.toFixed(1) : null });
+    }
+    return { s, color: BR_COLORS[i % BR_COLORS.length], pts };
+  });
+  const len = Math.max(6, ...ramp.map(r => r.pts.length));
+  const labels = Array.from({ length: len }, (_, i) => 'M' + (i + 1));
+  const line = (r, key) => ({ label: r.s, data: r.pts.map(p => p[key]), borderColor: r.color, backgroundColor: r.color, tension: .3, pointRadius: 2, spanGaps: true });
+  mk('chartBrRampMembers', { type: 'line', data: { labels, datasets: ramp.map(r => line(r, 'active')) },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend }, scales: { x: xsc(), y: ysc() } } });
+  const bench = labels.map((_, i) => i === 2 ? 58 : i === 5 ? 68 : null);
+  mk('chartBrRampPaid', { type: 'line', data: { labels, datasets: [...ramp.map(r => line(r, 'paid')),
+    { label: 'New-studio KPI', data: bench, borderColor: C.text2, backgroundColor: C.text2, borderDash: [4, 4], pointRadius: 5, pointStyle: 'rectRot', spanGaps: true, showLine: true }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend }, scales: { x: xsc(), y: { ...ysc(), min: 0, max: 100, ticks: { color: C.text2, font: { size: 11 }, callback: v => v + '%' } } } } });
+
+  // Membership mix: 100% stacked by tier
+  const snaps = months.map(m => brMembership(WR_ALL, m + '-01', brCapEnd(brMonthEnd(m))));
+  const tierTotals = {};
+  snaps.forEach(x => x && Object.entries(x.byTier).forEach(([t, v]) => { tierTotals[t] = (tierTotals[t] || 0) + v.active; }));
+  const tiers = Object.keys(tierTotals).filter(t => tierTotals[t] > 0).sort((a, b) => tierTotals[b] - tierTotals[a]);
+  mk('chartBrMix', { type: 'bar', data: { labels: months.map(brMonthName), datasets: tiers.map((t, i) => ({
+    label: t, backgroundColor: BR_COLORS[i % BR_COLORS.length], stack: 'mix',
+    data: snaps.map(x => (x && x.active) ? +(100 * ((x.byTier[t] && x.byTier[t].active) || 0) / x.active).toFixed(1) : null),
+  })) }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}%` } } },
+    scales: { x: { ...xsc(), stacked: true }, y: { ...ysc(), stacked: true, min: 0, max: 100, ticks: { color: C.text2, font: { size: 11 }, callback: v => v + '%' } } } } });
+}
+
+function brNotesHtml() {
+  return [
+    '<strong>MRR</strong> — monthly recurring revenue at the last weekly membership snapshot in the period, excluding frozen memberships (the same definition as Membership Health → Revenue).',
+    '<strong>Active memberships</strong> — ongoing memberships at that same snapshot. <strong>New memberships</strong> and <strong>cancellations</strong> are summed over the weekly snapshots in the period and exclude upgrades, downgrades, studio switches and renewals. Summer Strong and other excluded products are left out as on Membership Health.',
+    '<strong>Avg weekly churn rate</strong> — the average of each week\'s own churn rate (cancellations ÷ active that week), never cancellations ÷ a starting count.',
+    '<strong>Intro offers sold</strong> — by purchase date. The all-studios figure includes offers not tied to one studio (e.g. Welcome 3); a single studio\'s figure counts only its own. <strong>Conversion</strong> — the share of those buyers who have since become members or bought a pack of 5+ classes; recent buyers are still converting, so the latest month reads low.',
+    '<strong>Classes, attendance, avg paid visit %, % direct bookings</strong> — the same per-class rules as Class Performance and the Weekly Studio Report (Recovery Boots and Full Body excluded; paid visit % is the average of each class\'s %; direct share = direct paid visits ÷ all paid visits).',
+    '<strong>Per-week and per-day rates</strong> in the studio table use the days each studio was open within the period. KPI tags compare with the studio\'s own target: green on target, amber within 10%, red below.',
+    '<strong>Ramp-up charts</strong> — M1 is each studio\'s opening month (from its first class in the data), so a partial first month reads low.',
+    '<strong>Comparisons</strong> — previous period is the same number of months immediately before; last year is the same months a year earlier. Year to date and the last 12 months are compared with last year only. A dash means there is no data for that period yet.',
+  ].map(t => `<p style="margin-bottom:6px">${t}</p>`).join('');
+}
+
+// ── Word export: a landscape board pack ──
+function brNoteText(id) { const el = document.getElementById(id); return el ? (el.innerText || '').replace(/ /g, ' ').trim() : ''; }
+function brDocxTable(head, rows, widths) {
+  const hc = (t, w) => wrTc([wrP(wrRun(t, { bold: true, color: 'FFFFFF', size: 19 }), { after: 0 })], w, { fill: WR_X.dark });
+  const out = [wrTr(head.map((h, i) => hc(h, widths[i])), true)];
+  rows.forEach(r => out.push(wrTr(r.map((c, i) => {
+    const cell = typeof c === 'object' && c !== null ? c : { text: c };
+    return wrTc([wrP(wrRun(cell.text == null ? '' : String(cell.text), { size: 19, bold: !!cell.bold, color: cell.color, fill: cell.fill }), { after: 0 })], widths[i], cell.fill ? { fill: cell.fill } : {});
+  }))));
+  return wrTbl(widths, out);
+}
+function brDocxChg(ch) { const st = wrChgStyle(ch.cls); return { text: ch.text, bold: true, color: st.color, fill: st.fill }; }
+function brDocxHeading(t, o = {}) { return wrP(wrRun(t, { bold: true, size: 28 }), { before: o.first ? 0 : 280, after: 100, keepNext: true, pageBreakBefore: !!o.pageBreak }); }
+function brDocxNote(id) {
+  const t = brNoteText(id);
+  return t ? wrBulletLines(t, { size: 22 }, { after: 80, line: 276 }) : wrP(wrRun('—', { size: 22, color: WR_X.grey }));
+}
+function brBuildDocx() {
+  const M = brModel(), { per } = M, W = 16838 - 2 * WR_MARGIN;
+  const b = [];
+  b.push(wrP(wrRun('ENMEI — BOARD REPORT', { bold: true, size: 22, color: WR_X.grey }), { after: 40 }));
+  b.push(wrP(wrRun(per.cur.label, { bold: true, size: 44 }), { after: 40 }));
+  b.push(wrP(wrRun((per.prv ? `Compared with ${per.prv.label} and ` : 'Compared with ') + `${per.ly.label}`, { size: 20, color: WR_X.grey }), { after: 200 }));
+
+  b.push(brDocxHeading('Headlines', { first: true }), brDocxNote('br-note-headlines'));
+
+  b.push(brDocxHeading('KPI scorecard — all studios'));
+  const sHead = ['Metric', per.cur.label].concat(per.prv ? [per.prv.label, 'vs previous'] : []).concat([per.ly.label, 'vs last year']);
+  const sW = per.prv ? [4138, 2200, 2200, 1700, 2200, 1700] : [5838, 2600, 2700, 2300];
+  b.push(brDocxTable(sHead, M.score.map(m => [m.label, { text: brFmt(m.unit, m.cur), bold: true }]
+    .concat(per.prv ? [brFmt(m.unit, m.prv), brDocxChg(m.chPrv)] : []).concat([brFmt(m.unit, m.ly), brDocxChg(m.chLy)])), sW));
+
+  b.push(brDocxHeading('Studio by studio', { pageBreak: true }));
+  const tag = (v, t, unit, fmtUnit) => {
+    const txt = brFmt(fmtUnit, v);
+    if (v == null || t == null) return txt;
+    return { text: `${txt}  (KPI ${unit === 'pct' ? t + '%' : t})`, ...(() => { const s = wrKpiStatus(v, t); const pc = WR_PILL_X[s]; return { fill: pc[0], color: pc[1] }; })() };
+  };
+  const stW = [2638, 1300, 1100, 1550, 1150, 1150, 1050, 1650, 1050, 1550, 1150];
+  b.push(brDocxTable(['Studio', 'MRR', 'Active', 'New members / wk', 'Cancel-lations', 'Avg weekly churn', 'Classes / day', 'Avg paid visit %', '% direct', 'Intro offers / wk', 'Intro conv.'],
+    M.studioRows.map(r => !r.open ? [`${r.studio} — opening soon`, '—', '—', '—', '—', '—', '—', '—', '—', '—', '—'] : [
+      { text: `${r.studio} (${r.stage})`, bold: true }, brGbp(r.mrr), brFmt('count', r.active),
+      tag(r.newPw, r.kpi && r.kpi.members, 'count', 'dec'), brFmt('count', r.cancelled), brFmt('pct', r.churn), brFmt('dec', r.perDay),
+      tag(r.paid, r.kpi && r.kpi.paid, 'pct', 'pct'), brFmt('pct', r.direct), tag(r.introPw, r.kpi && r.kpi.intro, 'count', 'dec'), brFmt('pct', r.conv)]), stW));
+
+  if (M.mix.length) {
+    b.push(brDocxHeading(`Membership mix — ${M.mixAsOf}`));
+    b.push(brDocxTable(['Tier', 'Members', 'Share', 'Share 12 months earlier', 'Change', 'MRR'],
+      M.mix.map(r => [r.tier, brFmt('count', r.active), brFmt('pct', r.share), brFmt('pct', r.lyShare), { text: r.ch.text }, brGbp(r.mrr)]), [4538, 2000, 2000, 2800, 1800, 2000]));
+  }
+  const optional = (title, t) => {
+    if (!t) return;
+    const cols = t.cols, first = Math.max(3000, Math.round(W * 0.3)), rest = cols.length > 1 ? Math.floor((W - first) / (cols.length - 1)) : 0;
+    const widths = cols.map((_, i) => i === 0 ? (cols.length > 1 ? W - rest * (cols.length - 1) : W) : rest);
+    b.push(brDocxHeading(title));
+    b.push(brDocxTable(cols, t.rows.map(r => r.map(brCellText)), widths));
+  };
+  optional('Financials', BR_FIN_ROWS);
+  optional('Black Friday', BR_BF_ROWS);
+
+  b.push(brDocxHeading('Risks & issues', { pageBreak: true }), brDocxNote('br-note-risks'));
+  b.push(brDocxHeading('Asks of the board'), brDocxNote('br-note-asks'));
+  b.push(brDocxHeading('Definitions'));
+  const tmp = document.createElement('div'); tmp.innerHTML = brNotesHtml();
+  [...tmp.querySelectorAll('p')].forEach(p => b.push(wrP(wrRun(p.textContent, { size: 18, color: WR_X.grey }), { after: 60 })));
+  return wrDocxPackage(b.join(''), true);
+}
+function brExport() {
+  brInit();
+  const { cur } = brPeriods();
+  wrDownload(`Enmei_board_report_${cur.startYm}_to_${cur.endYm}.docx`, brBuildDocx());
+}
+
 
 // ════════════════════════════════════════════════════════════════
 // INIT
@@ -3717,6 +4237,11 @@ async function init() {
     // Daily cancelled-class counts -- non-blocking: only the Weekly Studio Report uses it
     try { CP_CANCEL_DAILY_ROWS = parseGvizTable(await fetchSheet('ClassPerformance_CancellationsDaily')); }
     catch (e) { CP_CANCEL_DAILY_ROWS = []; console.warn('ClassPerformance_CancellationsDaily not available yet:', e.message); }
+
+    // Optional Board Report tabs (P&L lines, Black Friday) -- non-blocking: shown only if they exist
+    const [brFinResult, brBfResult] = await Promise.allSettled([fetchSheet(BR_FIN_TAB), fetchSheet(BR_BF_TAB)]);
+    BR_FIN_ROWS = brFinResult.status === 'fulfilled' ? brOrderedTable(brFinResult.value) : null;
+    BR_BF_ROWS = brBfResult.status === 'fulfilled' ? brOrderedTable(brBfResult.value) : null;
 
     // Class Performance tabs -- also non-blocking, same reasoning as Intro
     // Offers: a problem here shouldn't take down Membership Health etc.
