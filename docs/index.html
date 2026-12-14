@@ -222,6 +222,32 @@ tbody tr:hover td{background:var(--bg3)}
 .br-table td.br-chg.worse{color:var(--neg);background:var(--neg-bg)}
 .br-table .wr-pill{margin:0 0 0 4px}
 input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:7px;padding:5px 8px;font-size:11.5px;font-family:var(--sans);color-scheme:dark}
+.dp{position:relative;display:inline-block}
+.dp-btn{display:inline-flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:var(--text);font-size:12.5px;font-family:var(--sans);cursor:pointer}
+.dp-btn:hover{border-color:var(--enmei)}
+.dp-btn svg{color:var(--text2)}.dp-vs{color:var(--text2)}.dp-chev{color:var(--text3);font-size:10px}
+.dp-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.dp-pop{display:none;position:absolute;top:38px;left:0;z-index:60;width:560px;max-width:calc(100vw - 280px);background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.dp-pop.open{display:block}
+.dp-body{display:flex}
+.dp-presets{width:180px;padding:10px;border-right:1px solid var(--border);flex-shrink:0}
+.dp-pre{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:none;color:var(--text2);padding:7px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;font-family:var(--sans)}
+.dp-pre:hover{background:var(--bg3);color:var(--text)}.dp-pre.on{background:var(--enmei-dim);color:var(--text)}
+.dp-calwrap{flex:1;padding:12px 14px}
+.dp-calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:500;font-size:13px}
+.dp-nav{background:none;border:none;color:var(--text2);cursor:pointer;font-size:18px;padding:0 10px;line-height:1}
+.dp-nav:hover{color:var(--text)}
+.dp-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp-dw{font-size:10.5px;color:var(--text3);padding:4px 0}
+.dp-day{padding:6px 0;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text);border:none;background:none;font-family:var(--sans)}
+.dp-day:hover{background:var(--bg4)}.dp-day.in{background:var(--enmei-dim)}.dp-day.edge{background:var(--enmei);color:#fff}
+.dp-day.fut{color:var(--text3);cursor:default}.dp-day.fut:hover{background:none}.dp-day.cmp{box-shadow:inset 0 -2px 0 var(--slate)}
+.dp-hint{font-size:11.5px;color:var(--text2);margin-top:8px;min-height:16px}.dp-hint-main{color:var(--text)}.dp-hint-cmp{color:var(--slate)}
+.dp-foot{border-top:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dp-lbl{color:var(--text2);font-size:12px}
+.dp-seg{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:2px}
+.dp-seg button{background:none;border:none;color:var(--text2);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:var(--sans)}
+.dp-seg button.on{background:var(--bg4);color:var(--text)}
 .wr-ref{font-size:11.5px;color:var(--text3);margin-top:6px;line-height:1.55}
 
 
@@ -336,32 +362,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   </div>
 
   <div style="margin-bottom:16px">
-    <div class="ytabs" id="tf-tabs-ov">
-      <button class="ytab active" onclick="setTimeframe('ov','28d',this)">28D</button>
-      <button class="ytab" onclick="setTimeframe('ov','mtd',this)">MTD</button>
-      <button class="ytab" onclick="setTimeframe('ov','lastmonth',this)">Last Month</button>
-      <button class="ytab" onclick="setTimeframe('ov','ytd',this)">YTD</button>
-      <button class="ytab" onclick="setTimeframe('ov','12m',this)">12M</button>
-      <button class="ytab" onclick="setTimeframe('ov','alltime',this)">All time</button>
-      <button class="ytab" onclick="showCustomRange('ov',this)">Custom</button>
-    </div>
-    <div class="custom-range" id="custom-range-box-ov">
-      <input type="date" id="custom-start-ov">
-      <span style="color:var(--text3);font-size:12px">to</span>
-      <input type="date" id="custom-end-ov">
-      <button onclick="applyCustomRange('ov')">Apply</button>
-    </div>
-    <div style="margin-top:8px">
-      <button class="ytab" onclick="toggleCompareBox('ov')" style="background:var(--bg2);border:1px solid var(--border)">Compare to <span id="compare-toggle-arrow-ov" style="display:inline-block;transition:transform .15s">▶</span><span id="compare-mode-label-ov" style="color:var(--text3);margin-left:4px"></span></button>
-      <div id="compare-box-ov" style="display:none;margin-top:8px">
-        <div class="ytabs" id="compare-tabs-ov">
-          <button class="ytab active" onclick="setCompareMode('ov','none',this)">None</button>
-          <button class="ytab" onclick="setCompareMode('ov','previous_period',this)">Previous Period</button>
-          <button class="ytab" onclick="setCompareMode('ov','previous_month',this)">Previous Month</button>
-          <button class="ytab" onclick="setCompareMode('ov','last_year',this)">Same Period Last Year</button>
-        </div>
-      </div>
-    </div>
+    <div class="dp" id="dp-ov"></div>
   </div>
 
   <div class="filter-strip">
@@ -426,21 +427,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <button class="ytab active" onclick="setStudio('rev','all',this)">All Studios</button>
   </div>
 
-  <div class="ytabs" id="tf-tabs-rev" style="margin-bottom:8px">
-    <button class="ytab active" onclick="setTimeframe('rev','28d',this)">28D</button>
-    <button class="ytab" onclick="setTimeframe('rev','mtd',this)">MTD</button>
-    <button class="ytab" onclick="setTimeframe('rev','lastmonth',this)">Last Month</button>
-    <button class="ytab" onclick="setTimeframe('rev','ytd',this)">YTD</button>
-    <button class="ytab" onclick="setTimeframe('rev','12m',this)">12M</button>
-    <button class="ytab" onclick="setTimeframe('rev','alltime',this)">All time</button>
-    <button class="ytab" onclick="showCustomRange('rev',this)">Custom</button>
-  </div>
-  <div class="custom-range" id="custom-range-box-rev" style="margin-bottom:16px">
-    <input type="date" id="custom-start-rev">
-    <span style="color:var(--text3);font-size:12px">to</span>
-    <input type="date" id="custom-end-rev">
-    <button onclick="applyCustomRange('rev')">Apply</button>
-  </div>
+  <div class="dp" id="dp-rev" style="margin-bottom:16px"></div>
 
   <div class="filter-strip">
     <div class="fg">
@@ -488,32 +475,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <button class="ytab active" onclick="setStudio('cho','all',this)">All Studios</button>
   </div>
 
-  <div class="ytabs" id="tf-tabs-cho" style="margin-bottom:8px">
-    <button class="ytab active" onclick="setTimeframe('cho','28d',this)">28D</button>
-    <button class="ytab" onclick="setTimeframe('cho','mtd',this)">MTD</button>
-    <button class="ytab" onclick="setTimeframe('cho','lastmonth',this)">Last Month</button>
-    <button class="ytab" onclick="setTimeframe('cho','ytd',this)">YTD</button>
-    <button class="ytab" onclick="setTimeframe('cho','12m',this)">12M</button>
-    <button class="ytab" onclick="setTimeframe('cho','alltime',this)">All time</button>
-    <button class="ytab" onclick="showCustomRange('cho',this)">Custom</button>
-  </div>
-  <div class="custom-range" id="custom-range-box-cho" style="margin-bottom:16px">
-    <input type="date" id="custom-start-cho">
-    <span style="color:var(--text3);font-size:12px">to</span>
-    <input type="date" id="custom-end-cho">
-    <button onclick="applyCustomRange('cho')">Apply</button>
-  </div>
-  <div style="margin-bottom:16px">
-    <button class="ytab" onclick="toggleCompareBox('cho')" style="background:var(--bg2);border:1px solid var(--border)">Compare to <span id="compare-toggle-arrow-cho" style="display:inline-block;transition:transform .15s">▶</span><span id="compare-mode-label-cho" style="color:var(--text3);margin-left:4px"></span></button>
-    <div id="compare-box-cho" style="display:none;margin-top:8px">
-      <div class="ytabs" id="compare-tabs-cho">
-        <button class="ytab active" onclick="setCompareMode('cho','none',this)">None</button>
-        <button class="ytab" onclick="setCompareMode('cho','previous_period',this)">Previous Period</button>
-        <button class="ytab" onclick="setCompareMode('cho','previous_month',this)">Previous Month</button>
-        <button class="ytab" onclick="setCompareMode('cho','last_year',this)">Same Period Last Year</button>
-      </div>
-    </div>
-  </div>
+  <div class="dp" id="dp-cho" style="margin-bottom:16px"></div>
 
   <div class="filter-strip">
     <div class="fg">
@@ -584,32 +546,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <button class="ytab active" onclick="setStudio('cdd','all',this)">All Studios</button>
   </div>
 
-  <div class="ytabs" id="tf-tabs-cdd" style="margin-bottom:8px">
-    <button class="ytab active" onclick="setTimeframe('cdd','28d',this)">28D</button>
-    <button class="ytab" onclick="setTimeframe('cdd','mtd',this)">MTD</button>
-    <button class="ytab" onclick="setTimeframe('cdd','lastmonth',this)">Last Month</button>
-    <button class="ytab" onclick="setTimeframe('cdd','ytd',this)">YTD</button>
-    <button class="ytab" onclick="setTimeframe('cdd','12m',this)">12M</button>
-    <button class="ytab" onclick="setTimeframe('cdd','alltime',this)">All time</button>
-    <button class="ytab" onclick="showCustomRange('cdd',this)">Custom</button>
-  </div>
-  <div class="custom-range" id="custom-range-box-cdd" style="margin-bottom:16px">
-    <input type="date" id="custom-start-cdd">
-    <span style="color:var(--text3);font-size:12px">to</span>
-    <input type="date" id="custom-end-cdd">
-    <button onclick="applyCustomRange('cdd')">Apply</button>
-  </div>
-  <div style="margin-bottom:16px">
-    <button class="ytab" onclick="toggleCompareBox('cdd')" style="background:var(--bg2);border:1px solid var(--border)">Compare to <span id="compare-toggle-arrow-cdd" style="display:inline-block;transition:transform .15s">▶</span><span id="compare-mode-label-cdd" style="color:var(--text3);margin-left:4px"></span></button>
-    <div id="compare-box-cdd" style="display:none;margin-top:8px">
-      <div class="ytabs" id="compare-tabs-cdd">
-        <button class="ytab active" onclick="setCompareMode('cdd','none',this)">None</button>
-        <button class="ytab" onclick="setCompareMode('cdd','previous_period',this)">Previous Period</button>
-        <button class="ytab" onclick="setCompareMode('cdd','previous_month',this)">Previous Month</button>
-        <button class="ytab" onclick="setCompareMode('cdd','last_year',this)">Same Period Last Year</button>
-      </div>
-    </div>
-  </div>
+  <div class="dp" id="dp-cdd" style="margin-bottom:16px"></div>
 
   <div class="filter-strip">
     <div class="fg">
@@ -728,22 +665,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <button class="ytab active" onclick="setStudio('io','all',this)">All Studios</button>
   </div>
 
-  <div class="ytabs" id="tf-tabs-io" style="margin-bottom:8px">
-    <button class="ytab active" onclick="setTimeframe('io','28d',this)">28D</button>
-    <button class="ytab" onclick="setTimeframe('io','30d',this)" title="The 30 complete days up to yesterday: the same window as the Weekly Studio Report">30D</button>
-    <button class="ytab" onclick="setTimeframe('io','mtd',this)">MTD</button>
-    <button class="ytab" onclick="setTimeframe('io','lastmonth',this)">Last Month</button>
-    <button class="ytab" onclick="setTimeframe('io','ytd',this)">YTD</button>
-    <button class="ytab" onclick="setTimeframe('io','12m',this)">12M</button>
-    <button class="ytab" onclick="setTimeframe('io','alltime',this)">All time</button>
-    <button class="ytab" onclick="showCustomRange('io',this)">Custom</button>
-  </div>
-  <div class="custom-range" id="custom-range-box-io" style="margin-bottom:16px">
-    <input type="date" id="custom-start-io">
-    <span style="color:var(--text3);font-size:12px">to</span>
-    <input type="date" id="custom-end-io">
-    <button onclick="applyCustomRange('io')">Apply</button>
-  </div>
+  <div class="dp" id="dp-io" style="margin-bottom:16px"></div>
   <div class="ccs" style="margin-bottom:8px">Timeframe affects the trend chart and the metric cards below. The lifetime-outcome Sankey chart always shows all history, since outcomes can take months to resolve. For head-to-head product comparison, attendance correlation, and time-to-convert, see Comparison &amp; Conversion.</div>
 
   <div class="fg" style="margin-bottom:16px">
@@ -820,22 +742,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
     <button class="ytab active" onclick="setStudio('ioc','all',this)">All Studios</button>
   </div>
 
-  <div class="ytabs" id="tf-tabs-ioc" style="margin-bottom:8px">
-    <button class="ytab active" onclick="setTimeframe('ioc','28d',this)">28D</button>
-    <button class="ytab" onclick="setTimeframe('ioc','30d',this)" title="The 30 complete days up to yesterday: the same window as the Weekly Studio Report">30D</button>
-    <button class="ytab" onclick="setTimeframe('ioc','mtd',this)">MTD</button>
-    <button class="ytab" onclick="setTimeframe('ioc','lastmonth',this)">Last Month</button>
-    <button class="ytab" onclick="setTimeframe('ioc','ytd',this)">YTD</button>
-    <button class="ytab" onclick="setTimeframe('ioc','12m',this)">12M</button>
-    <button class="ytab" onclick="setTimeframe('ioc','alltime',this)">All time</button>
-    <button class="ytab" onclick="showCustomRange('ioc',this)">Custom</button>
-  </div>
-  <div class="custom-range" id="custom-range-box-ioc" style="margin-bottom:16px">
-    <input type="date" id="custom-start-ioc">
-    <span style="color:var(--text3);font-size:12px">to</span>
-    <input type="date" id="custom-end-ioc">
-    <button onclick="applyCustomRange('ioc')">Apply</button>
-  </div>
+  <div class="dp" id="dp-ioc" style="margin-bottom:16px"></div>
 
   <div class="fg" style="margin-bottom:16px">
     <label for="f-intro-type-ioc">Intro offer type</label>
@@ -1049,7 +956,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   </div>
 
   <div class="tc">
-    <div class="tch"><div><div class="tct">Studio by studio</div><div class="ccs">This period · weekly rates are averaged over the weeks each studio was open · coloured tags compare against the studio's own KPI (new-studio KPIs for under 6 months)</div></div></div>
+    <div class="tch"><div><div class="tct">Studio by studio</div><div class="ccs"><span id="br-studio-asof"></span>This period · weekly rates are averaged over the weeks each studio was open · coloured tags compare against the studio's own KPI (new-studio KPIs for under 6 months)</div></div></div>
     <div class="tscroll"><table class="br-table"><thead><tr>
       <th>Studio</th><th>MRR</th><th>Ongoing members</th><th>New members / wk</th><th>Cancellations</th><th>Avg weekly churn</th>
       <th>Classes / day</th><th>Avg paid visit %</th><th>% direct</th><th>Intro offers / wk</th><th>Intro conv.</th>
@@ -1112,32 +1019,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   </div>
 
   <div style="margin-bottom:16px">
-    <div class="ytabs" id="tf-tabs-cp">
-      <button class="ytab active" onclick="setTimeframe('cp','28d',this)">28D</button>
-      <button class="ytab" onclick="setTimeframe('cp','mtd',this)">MTD</button>
-      <button class="ytab" onclick="setTimeframe('cp','lastmonth',this)">Last Month</button>
-      <button class="ytab" onclick="setTimeframe('cp','ytd',this)">YTD</button>
-      <button class="ytab" onclick="setTimeframe('cp','12m',this)">12M</button>
-      <button class="ytab" onclick="setTimeframe('cp','alltime',this)">All time</button>
-      <button class="ytab" onclick="showCustomRange('cp',this)">Custom</button>
-    </div>
-    <div class="custom-range" id="custom-range-box-cp">
-      <input type="date" id="custom-start-cp">
-      <span style="color:var(--text3);font-size:12px">to</span>
-      <input type="date" id="custom-end-cp">
-      <button onclick="applyCustomRange('cp')">Apply</button>
-    </div>
-    <div style="margin-top:8px">
-      <button class="ytab" onclick="toggleCompareBox('cp')" style="background:var(--bg2);border:1px solid var(--border)">Compare to <span id="compare-toggle-arrow-cp" style="display:inline-block;transition:transform .15s">▶</span><span id="compare-mode-label-cp" style="color:var(--text3);margin-left:4px"></span></button>
-      <div id="compare-box-cp" style="display:none;margin-top:8px">
-        <div class="ytabs" id="compare-tabs-cp">
-          <button class="ytab active" onclick="setCompareMode('cp','none',this)">None</button>
-          <button class="ytab" onclick="setCompareMode('cp','previous_period',this)">Previous Period</button>
-          <button class="ytab" onclick="setCompareMode('cp','previous_month',this)">Previous Month</button>
-          <button class="ytab" onclick="setCompareMode('cp','last_year',this)">Same Period Last Year</button>
-        </div>
-      </div>
-    </div>
+    <div class="dp" id="dp-cp"></div>
   </div>
 
   <div class="mgrid" id="cp-metrics"></div>
@@ -1235,32 +1117,7 @@ input[type="month"]{background:var(--bg3);color:var(--text);border:1px solid var
   </div>
 
   <div style="margin-bottom:16px">
-    <div class="ytabs" id="tf-tabs-cpc">
-      <button class="ytab active" onclick="setTimeframe('cpc','28d',this)">28D</button>
-      <button class="ytab" onclick="setTimeframe('cpc','mtd',this)">MTD</button>
-      <button class="ytab" onclick="setTimeframe('cpc','lastmonth',this)">Last Month</button>
-      <button class="ytab" onclick="setTimeframe('cpc','ytd',this)">YTD</button>
-      <button class="ytab" onclick="setTimeframe('cpc','12m',this)">12M</button>
-      <button class="ytab" onclick="setTimeframe('cpc','alltime',this)">All time</button>
-      <button class="ytab" onclick="showCustomRange('cpc',this)">Custom</button>
-    </div>
-    <div class="custom-range" id="custom-range-box-cpc">
-      <input type="date" id="custom-start-cpc">
-      <span style="color:var(--text3);font-size:12px">to</span>
-      <input type="date" id="custom-end-cpc">
-      <button onclick="applyCustomRange('cpc')">Apply</button>
-    </div>
-    <div style="margin-top:8px">
-      <button class="ytab" onclick="toggleCompareBox('cpc')" style="background:var(--bg2);border:1px solid var(--border)">Compare to <span id="compare-toggle-arrow-cpc" style="display:inline-block;transition:transform .15s">▶</span><span id="compare-mode-label-cpc" style="color:var(--text3);margin-left:4px"></span></button>
-      <div id="compare-box-cpc" style="display:none;margin-top:8px">
-        <div class="ytabs" id="compare-tabs-cpc">
-          <button class="ytab active" onclick="setCompareMode('cpc','none',this)">None</button>
-          <button class="ytab" onclick="setCompareMode('cpc','previous_period',this)">Previous Period</button>
-          <button class="ytab" onclick="setCompareMode('cpc','previous_month',this)">Previous Month</button>
-          <button class="ytab" onclick="setCompareMode('cpc','last_year',this)">Same Period Last Year</button>
-        </div>
-      </div>
-    </div>
+    <div class="dp" id="dp-cpc"></div>
   </div>
 
   <div class="cc" style="margin-bottom:16px">
@@ -1506,7 +1363,7 @@ let COMPARE_MODES = { ov: 'none', cho: 'none', cdd: 'none', cp: 'none', cpc: 'no
 
 const LIVE_STATUS_COLS = ['active','frozen','cancelled','terminated','payment_failure','ding_failure','done','pending_customer_activation','pending_start_date','converted'];
 const MIX_STATUS_COLS = LIVE_STATUS_COLS.filter(s => !['cancelled', 'done', 'terminated'].includes(s));
-const TF_LABELS = { '28d': '28D', 'mtd': 'MTD', 'lastmonth': 'Last Month', 'ytd': 'YTD', '12m': '12M', 'alltime': 'All time', 'custom': 'Custom' };
+const TF_LABELS = { '7d': '7D', '28d': '28D', '30d': '30D', 'mtd': 'MTD', 'lastmonth': 'Last Month', 'ytd': 'YTD', '12m': '12M', 'alltime': 'All time', 'custom': 'Custom' };
 const COMPARE_LABELS = { none: '', previous_period: '(Previous Period)', previous_month: '(Previous Month)', last_year: '(Same Period Last Year)' };
 const AGE_BUCKET_ORDER = ["0-30 days","30-60 days","60-90 days","3-6 months","6-12 months","12-24 months","24+ months"];
 
@@ -1516,42 +1373,6 @@ function setStudio(page, studio, btn) {
   btn.classList.add('active');
   renderPage(page);
 }
-function setTimeframe(page, mode, btn) {
-  PAGES[page].timeframe = mode;
-  PAGES[page].customRange = null;
-  document.querySelectorAll(`#tf-tabs-${page} .ytab`).forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(`custom-range-box-${page}`).classList.remove('show');
-  renderPage(page);
-}
-function showCustomRange(page, btn) {
-  document.querySelectorAll(`#tf-tabs-${page} .ytab`).forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(`custom-range-box-${page}`).classList.add('show');
-}
-function applyCustomRange(page) {
-  const start = document.getElementById(`custom-start-${page}`).value;
-  const end = document.getElementById(`custom-end-${page}`).value;
-  if (!start || !end) return;
-  PAGES[page].customRange = { start, end };
-  PAGES[page].timeframe = 'custom';
-  renderPage(page);
-}
-function setCompareMode(page, mode, btn) {
-  COMPARE_MODES[page] = mode;
-  document.querySelectorAll(`#compare-tabs-${page} .ytab`).forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(`compare-mode-label-${page}`).textContent = COMPARE_LABELS[mode];
-  renderPage(page);
-}
-function toggleCompareBox(page) {
-  const box = document.getElementById(`compare-box-${page}`);
-  const arrow = document.getElementById(`compare-toggle-arrow-${page}`);
-  const isOpen = box.style.display !== 'none';
-  box.style.display = isOpen ? 'none' : 'block';
-  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
-}
-
 function renderPage(page) {
   if (page === 'ov') renderOverview();
   if (page === 'rev') renderRevenue();
@@ -1667,6 +1488,7 @@ function getDateBounds(page) {
     const start = new Date(today); start.setDate(start.getDate() - 30);
     return { start: toISO(start), end: toISO(yest) };
   }
+  if (st.timeframe === '7d') { const start = new Date(today); start.setDate(start.getDate() - 7); return { start: toISO(start), end }; }
   if (st.timeframe === '28d') { const start = new Date(today); start.setDate(start.getDate() - 28); return { start: toISO(start), end }; }
   if (st.timeframe === 'mtd') { const start = new Date(today.getFullYear(), today.getMonth(), 1); return { start: toISO(start), end }; }
   if (st.timeframe === 'lastmonth') {
@@ -1680,27 +1502,170 @@ function getDateBounds(page) {
 }
 
 function getComparisonBounds(page) {
-  if (COMPARE_MODES[page] === 'none') return null;
-  const { start, end } = getDateBounds(page);
+  if (!COMPARE_MODES[page] || COMPARE_MODES[page] === 'none') return null;
+  return compareBoundsFor(getDateBounds(page), COMPARE_MODES[page]);
+}
+// The comparison window for a date range. "Previous period" = the same length immediately before; when the range is
+// whole calendar months (e.g. Last month, or 1 Sep – 30 Nov) it is the same number of whole months before instead,
+// so November compares with all of October rather than 2–31 October.
+function compareBoundsFor(bounds, mode) {
+  const { start, end } = bounds;
   const startDate = new Date(start), endDate = new Date(end);
-  if (COMPARE_MODES[page] === 'previous_period') {
+  if (mode === 'previous_period') {
+    const s0 = dpD(start), e0 = dpD(end), after = new Date(e0.getFullYear(), e0.getMonth(), e0.getDate() + 1);
+    if (s0.getDate() === 1 && after.getDate() === 1) {
+      const n = (e0.getFullYear() - s0.getFullYear()) * 12 + e0.getMonth() - s0.getMonth() + 1;
+      return { start: dpIso(new Date(s0.getFullYear(), s0.getMonth() - n, 1)), end: dpIso(new Date(s0.getFullYear(), s0.getMonth(), 0)) };
+    }
     const durationMs = endDate - startDate;
     const newEnd = new Date(startDate); newEnd.setDate(newEnd.getDate() - 1);
     const newStart = new Date(newEnd.getTime() - durationMs);
     return { start: toISO(newStart), end: toISO(newEnd) };
   }
-  if (COMPARE_MODES[page] === 'previous_month') {
+  if (mode === 'previous_month') {
     const newStart = new Date(startDate); newStart.setMonth(newStart.getMonth() - 1);
     const newEnd = new Date(endDate); newEnd.setMonth(newEnd.getMonth() - 1);
     return { start: toISO(newStart), end: toISO(newEnd) };
   }
-  if (COMPARE_MODES[page] === 'last_year') {
+  if (mode === 'last_year') {
     const newStart = new Date(startDate); newStart.setFullYear(newStart.getFullYear() - 1);
     const newEnd = new Date(endDate); newEnd.setFullYear(newEnd.getFullYear() - 1);
     return { start: toISO(newStart), end: toISO(newEnd) };
   }
   return null;
 }
+
+// ════════════════════════════════════════════════════════════════
+// DATE PICKER -- one button per page showing the exact dates (and the
+// comparison), opening a panel with presets, a calendar and "Compare to".
+// It only sets PAGES[page].timeframe / customRange and COMPARE_MODES[page];
+// every page still reads its dates through getDateBounds() and
+// getComparisonBounds(), so a preset gives exactly the same numbers as the
+// old tab of the same name.
+// ════════════════════════════════════════════════════════════════
+const DP_PAGES = ['ov', 'rev', 'cho', 'cdd', 'io', 'ioc', 'cp', 'cpc'];
+const DP_PRESETS = [
+  ['7d', 'Last 7 days'], ['28d', 'Last 28 days'], ['30d', 'Last 30 complete days', ['io']],
+  ['mtd', 'This month'], ['lastmonth', 'Last month'], ['ytd', 'Year to date'], ['12m', 'Last 12 months'], ['alltime', 'All time'],
+];
+const DP_COMPARE = [['none', 'None'], ['previous_period', 'Previous period'], ['last_year', 'Last year']];
+const DP_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DP_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DP = {};   // the open panel's draft, per page
+
+const dpD = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const dpIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dpFmt = (iso, withYear) => { const d = dpD(iso); return d.getDate() + ' ' + DP_MON[d.getMonth()] + (withYear ? ' ' + d.getFullYear() : ''); };
+const dpRange = r => !r ? '' : r.start === r.end ? dpFmt(r.start, true)
+  : r.start.slice(0, 4) === r.end.slice(0, 4) ? `${dpFmt(r.start)} – ${dpFmt(r.end, true)}` : `${dpFmt(r.start, true)} – ${dpFmt(r.end, true)}`;
+const dpHasCompare = page => page in COMPARE_MODES;
+const dpPresetLabel = key => (DP_PRESETS.find(p => p[0] === key) || [null, 'Custom'])[1];
+const dpPresetsFor = page => DP_PRESETS.filter(p => !p[2] || p[2].includes(page));
+
+function dpButtonHtml(page) {
+  const st = PAGES[page], b = getDateBounds(page), c = dpHasCompare(page) ? getComparisonBounds(page) : null;
+  const dates = st.timeframe === 'alltime' && !st.customRange ? `to ${dpFmt(b.end, true)}` : dpRange(b);
+  const name = st.customRange ? '' : `${dpPresetLabel(st.timeframe)} · `;
+  const cmp = c ? `<span class="dp-vs">vs ${COMPARE_MODES[page] === 'last_year' ? 'last year' : 'previous period'}</span>` : '';
+  return `<button type="button" class="dp-btn" onclick="dpToggle('${page}', event)" aria-haspopup="dialog">` +
+    `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>` +
+    `<span>${name}${dates}</span>${cmp}<span class="dp-chev">▾</span></button>` +
+    `<div class="dp-sub">${c ? `Comparing with ${dpRange(c)}` : ''}</div>` +
+    `<div class="dp-pop" id="dp-pop-${page}" role="dialog" aria-label="Choose dates" onclick="event.stopPropagation()"></div>`;
+}
+function dpPaint(page) {
+  const el = document.getElementById('dp-' + page);
+  if (el) el.innerHTML = dpButtonHtml(page);
+}
+function dpInitAll() { DP_PAGES.forEach(dpPaint); }
+
+function dpToggle(page, ev) {
+  if (ev) ev.stopPropagation();
+  const open = DP[page] && DP[page].open;
+  dpCloseAll();
+  if (open) return;
+  const st = PAGES[page], b = getDateBounds(page);
+  const end = dpD(b.end);
+  DP[page] = { open: true, mode: st.customRange ? 'custom' : st.timeframe, a: b.start, b: b.end, pick: null,
+    c: dpHasCompare(page) ? COMPARE_MODES[page] : 'none', view: new Date(end.getFullYear(), end.getMonth(), 1) };
+  if (DP[page].c === 'previous_month') DP[page].c = 'previous_period';
+  document.getElementById('dp-pop-' + page).classList.add('open');
+  dpDraw(page);
+}
+function dpCloseAll() {
+  Object.keys(DP).forEach(p => { if (DP[p] && DP[p].open) { DP[p].open = false; const el = document.getElementById('dp-pop-' + p); if (el) el.classList.remove('open'); } });
+}
+document.addEventListener('click', dpCloseAll);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dpCloseAll(); });
+
+// The draft's dates for a preset, using the page's own getDateBounds rules.
+function dpPresetBounds(page, key) {
+  const st = PAGES[page], saved = { timeframe: st.timeframe, customRange: st.customRange };
+  st.timeframe = key; st.customRange = null;
+  const b = getDateBounds(page);
+  st.timeframe = saved.timeframe; st.customRange = saved.customRange;
+  return b;
+}
+function dpDraftCompare(page) {
+  const d = DP[page];
+  if (!dpHasCompare(page) || d.c === 'none' || d.mode === 'alltime') return null;
+  return compareBoundsFor({ start: d.a, end: d.b }, d.c);
+}
+function dpDraw(page) {
+  const d = DP[page], pop = document.getElementById('dp-pop-' + page);
+  const today = dpIso(new Date());
+  const presets = dpPresetsFor(page).map(([k, l]) => `<button type="button" class="dp-pre ${d.mode === k ? 'on' : ''}" onclick="dpPreset('${page}','${k}')">${l}${d.mode === k ? '<span>✓</span>' : ''}</button>`).join('') +
+    `<button type="button" class="dp-pre ${d.mode === 'custom' ? 'on' : ''}" onclick="dpCustom('${page}')">Custom range${d.mode === 'custom' ? '<span>✓</span>' : ''}</button>`;
+  const c = dpDraftCompare(page);
+  const v = d.view, first = (v.getDay() + 6) % 7, days = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate();
+  let cal = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<div class="dp-dw">${x}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let i = 1; i <= days; i++) {
+    const iso = dpIso(new Date(v.getFullYear(), v.getMonth(), i));
+    let cls = 'dp-day';
+    if (iso > today) cls += ' fut';
+    else if (d.pick) { if (iso === d.pick) cls += ' edge'; }
+    else {
+      if (iso === d.a || iso === d.b) cls += ' edge'; else if (iso > d.a && iso < d.b) cls += ' in';
+      if (c && iso >= c.start && iso <= c.end) cls += ' cmp';
+    }
+    cal += `<button type="button" class="${cls}" onclick="dpPick('${page}','${iso}')"${iso > today ? ' tabindex="-1"' : ''}>${i}</button>`;
+  }
+  const hint = d.pick ? 'Now pick the end date'
+    : `<span class="dp-hint-main">${d.mode === 'alltime' ? 'All time, to ' + dpFmt(d.b, true) : dpRange({ start: d.a, end: d.b })}</span>${c ? ` <span class="dp-hint-cmp">· vs ${dpRange(c)}</span>` : ''}`;
+  const compare = dpHasCompare(page) ? `<span class="dp-lbl">Compare to</span><div class="dp-seg">${DP_COMPARE.map(([k, l]) => `<button type="button" class="${d.c === k ? 'on' : ''}" onclick="dpSetCompare('${page}','${k}')">${l}</button>`).join('')}</div>` : '';
+  pop.innerHTML = `<div class="dp-body"><div class="dp-presets">${presets}</div><div class="dp-calwrap">
+      <div class="dp-calhead"><button type="button" class="dp-nav" onclick="dpMove('${page}',-1)" aria-label="Previous month">‹</button><span>${DP_MONTH[v.getMonth()]} ${v.getFullYear()}</span><button type="button" class="dp-nav" onclick="dpMove('${page}',1)" aria-label="Next month">›</button></div>
+      <div class="dp-cal">${cal}</div><div class="dp-hint">${hint}</div></div></div>
+    <div class="dp-foot">${compare}<span style="flex:1"></span><button type="button" class="wr-btn" onclick="dpCloseAll()">Cancel</button><button type="button" class="wr-btn primary" onclick="dpApply('${page}')">Apply</button></div>`;
+}
+function dpPreset(page, key) {
+  const b = dpPresetBounds(page, key), d = DP[page];
+  Object.assign(d, { mode: key, a: b.start, b: b.end, pick: null });
+  if (key !== 'alltime') { const e = dpD(b.end); d.view = new Date(e.getFullYear(), e.getMonth(), 1); }
+  dpDraw(page);
+}
+function dpCustom(page) { const d = DP[page]; d.mode = 'custom'; d.pick = null; dpDraw(page); }
+function dpPick(page, iso) {
+  const d = DP[page];
+  if (iso > dpIso(new Date())) return;
+  if (!d.pick) { d.pick = iso; d.mode = 'custom'; }
+  else { const [a, b] = d.pick <= iso ? [d.pick, iso] : [iso, d.pick]; Object.assign(d, { a, b, pick: null }); }
+  dpDraw(page);
+}
+function dpMove(page, n) { const v = DP[page].view; DP[page].view = new Date(v.getFullYear(), v.getMonth() + n, 1); dpDraw(page); }
+function dpSetCompare(page, k) { DP[page].c = k; dpDraw(page); }
+function dpApply(page) {
+  const d = DP[page];
+  if (d.pick) { d.a = d.b = d.pick; d.pick = null; }      // one day picked: that single day
+  const st = PAGES[page];
+  if (d.mode === 'custom') { st.timeframe = 'custom'; st.customRange = { start: d.a, end: d.b }; }
+  else { st.timeframe = d.mode; st.customRange = null; }
+  if (dpHasCompare(page)) COMPARE_MODES[page] = d.c;
+  dpCloseAll();
+  dpPaint(page);
+  renderPage(page);
+}
+
 
 function applyCommonFilters(page, rows) {
   const st = PAGES[page];
@@ -3146,6 +3111,7 @@ function renderBoardReport() {
       <td>${brFmt('pct', r.conv)}</td></tr>`;
   }).join('');
 
+  document.getElementById('br-studio-asof').textContent = mem ? `MRR and ongoing members as of the ${mem.asOf} weekly snapshot (Membership Health shows the latest snapshot unless you set its timeframe) · ` : '';
   // Mix table
   document.getElementById('br-mix-sub').textContent = M.mixAsOf ? `Snapshot of ${M.mixAsOf}, compared with the same month a year earlier` : '';
   document.getElementById('br-mix-body').innerHTML = M.mix.length ? M.mix.map(r => `<tr><td>${wrEsc(r.tier)}</td><td>${brFmt('count', r.active)}</td><td>${brFmt('pct', r.share)}</td><td>${brFmt('pct', r.lyShare)}</td>${brChgCell(r.ch)}<td>${brGbp(r.mrr)}</td></tr>`).join('')
@@ -4307,6 +4273,7 @@ function renderIntroComparison() {
 
 
 async function init() {
+  dpInitAll();
   const loading = document.getElementById('loading');
   const status = document.getElementById('sync-status');
   try {
