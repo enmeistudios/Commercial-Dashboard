@@ -59,6 +59,8 @@ TAB_SUMMER_STRONG_EXPIRING_DETAIL = "SummerStrong_Expiring_Detail"
 TAB_WINTER_STRONG_PERFORMANCE = "WinterStrong_Performance"
 TAB_WINTER_STRONG_EXPIRING = "WinterStrong_Expiring"
 TAB_WINTER_STRONG_EXPIRING_DETAIL = "WinterStrong_Expiring_Detail"
+# One row per Winter Strong sale (ID-only): lets the Weekly Studio Report count sales in any 7-day window
+TAB_WINTER_STRONG_PURCHASES = "WinterStrong_Purchases"
 
 # Class Performance -- see build_class_performance_dashboard_data.py.
 # TAB_CLASS_SESSIONS is the granular ID-only per-class-session log (mirrors
