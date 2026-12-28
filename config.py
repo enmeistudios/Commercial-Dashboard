@@ -56,6 +56,10 @@ TAB_SUMMER_STRONG_EXPIRING = "SummerStrong_Expiring"
 # was genuinely no way to know who to reach out to before it expires.
 TAB_SUMMER_STRONG_EXPIRING_DETAIL = "SummerStrong_Expiring_Detail"
 
+TAB_WINTER_STRONG_PERFORMANCE = "WinterStrong_Performance"
+TAB_WINTER_STRONG_EXPIRING = "WinterStrong_Expiring"
+TAB_WINTER_STRONG_EXPIRING_DETAIL = "WinterStrong_Expiring_Detail"
+
 # Class Performance -- see build_class_performance_dashboard_data.py.
 # TAB_CLASS_SESSIONS is the granular ID-only per-class-session log (mirrors
 # the IntroOffers_Starters pattern: full rows, all filtering done
