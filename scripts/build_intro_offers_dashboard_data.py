@@ -95,7 +95,8 @@ from config import (
     DASHBOARD_SHEET_ID,
     TAB_INTRO_LIVE, TAB_INTRO_HISTORY, TAB_INTRO_FLOW, TAB_INTRO_ATTENDANCE, TAB_INTRO_STARTERS,
     TAB_INTRO_EXPIRING, TAB_SUMMER_STRONG_PERFORMANCE, TAB_SUMMER_STRONG_EXPIRING,
-    TAB_SUMMER_STRONG_EXPIRING_DETAIL, LOCATIONS,
+    TAB_SUMMER_STRONG_EXPIRING_DETAIL, TAB_WINTER_STRONG_PERFORMANCE,
+    TAB_WINTER_STRONG_EXPIRING, TAB_WINTER_STRONG_EXPIRING_DETAIL, LOCATIONS,
 )
 
 BASE_URL = os.environ.get("MARIANA_BASE_URL", "https://enmei.marianatek.com/api")
@@ -186,6 +187,10 @@ def classify_purchase_category(name):
         return "casual"
     if name_lower in PERK_NAMES:
         return "perk"
+    # Seasonal 2-week promos (Summer/Winter Strong) are NOT real memberships:
+    # buying one never counts as converting from an intro offer.
+    if "summer strong" in name_lower or "winter strong" in name_lower:
+        return "promo"
     m = re.match(r"^(\d+)\s+(classes|credits)$", name_lower)
     if m:
         return "pack_5plus" if int(m.group(1)) >= 5 else "pack_small"
@@ -670,23 +675,41 @@ def build_expiring_summary():
     return summary
 
 
-def build_summer_strong_analysis(all_events):
-    """Standalone, lightweight tracking for the Summer Strong promo (2
-    weeks unlimited, £150) -- a temporary campaign, deliberately kept
-    SEPARATE from the main 1 Week Unlimited/Welcome 3 system rather than
-    integrated as a permanent third intro type. Reuses all_events (no
-    extra API pull needed) since it's a real membership purchase, same
-    as any other.
+# Seasonal 2-week-unlimited promos. Matched by keyword (contains) so a studio
+# suffix or small wording change in Mariana Tek doesn't silently drop them.
+PROMO_KEYWORDS = {"Summer Strong": "summer strong", "Winter Strong": "winter strong"}
 
-    ASSUMPTION (not validated against real commitment_length data --
-    built directly per instruction, debug later if this looks wrong):
-    expiration = start date + 14 days. Summer Strong is a fixed 2-week
-    product, not a renewing 6-month commitment, so commitment_length
-    (which the rest of this codebase treats as a count of MONTHS) may
-    not cleanly represent "2 weeks" -- hardcoding 14 days is more
-    transparent and easier to correct later than trusting an unvalidated
-    field."""
-    ss = all_events[all_events["product_name"].str.lower() == "summer strong"].copy()
+
+def _is_promo(name_series, keyword):
+    return name_series.fillna("").str.lower().str.contains(keyword, regex=False)
+
+
+def build_summer_strong_analysis(all_events):
+    return build_promo_analysis(all_events, "Summer Strong")
+
+
+def build_winter_strong_analysis(all_events):
+    """Same as Summer Strong (2 weeks unlimited, ~GBP150), tracked as its own
+    standalone widget with its own tabs."""
+    return build_promo_analysis(all_events, "Winter Strong")
+
+
+def build_promo_analysis(all_events, promo_label):
+    """Standalone, lightweight tracking for a seasonal promo (Summer Strong /
+    Winter Strong: 2 weeks unlimited, ~GBP150) -- a temporary campaign,
+    deliberately kept SEPARATE from the main 1 Week Unlimited/Welcome 3
+    system. Reuses all_events (no extra API pull).
+
+    ASSUMPTION (not validated against real commitment_length data):
+    expiration = start date + 14 days.
+
+    Buying EITHER seasonal promo is never counted as converting to a real
+    membership; the other promo counts as casual re-engagement."""
+    keyword = PROMO_KEYWORDS[promo_label]
+    any_promo = pd.Series(False, index=all_events.index)
+    for kw in PROMO_KEYWORDS.values():
+        any_promo |= _is_promo(all_events["product_name"], kw)
+    ss = all_events[_is_promo(all_events["product_name"], keyword)].copy()
     if len(ss) == 0:
         empty_perf = pd.DataFrame(columns=["studio", "outcome", "count"])
         empty_exp = pd.DataFrame(columns=["studio", "tag", "count", "avg_days_until_expiration"])
@@ -700,10 +723,10 @@ def build_summer_strong_analysis(all_events):
         subsequent = all_events[(all_events["user_id"] == uid) & (all_events["purchase_rank"] > rank)]
 
         ever_real_membership = subsequent[
-            (subsequent["purchase_category"] == "membership") & (subsequent["product_name"].str.lower() != "summer strong")
+            (subsequent["purchase_category"] == "membership") & (~any_promo.loc[subsequent.index])
         ]
         ever_pack = subsequent[subsequent["purchase_category"] == "pack_5plus"]
-        ever_repeated_ss = subsequent[subsequent["product_name"].str.lower() == "summer strong"]
+        ever_repeated_ss = subsequent[_is_promo(subsequent["product_name"], keyword)]
 
         days_since_start = (today - start).days
         if len(ever_real_membership) > 0:
@@ -711,7 +734,7 @@ def build_summer_strong_analysis(all_events):
         elif len(ever_pack) > 0:
             outcome = "Converted to Pack"
         elif len(ever_repeated_ss) > 0:
-            outcome = "Repeated Summer Strong"
+            outcome = f"Repeated {promo_label}"
         elif len(subsequent) > 0:
             outcome = "Casual Re-engagement Only"
         elif days_since_start < 30:
@@ -853,6 +876,14 @@ def main():
     print(f"Summer Strong performance: {len(summer_strong_performance_df)} rows")
     print(f"Summer Strong expiring (aggregate): {len(summer_strong_expiring_df)} rows")
     print(f"Summer Strong expiring (per-customer detail): {len(summer_strong_expiring_detail_df)} rows")
+    print("\nBuilding Winter Strong analysis (same shape as Summer Strong)...")
+    winter_strong_performance_df, winter_strong_expiring_df, winter_strong_expiring_detail_df = build_winter_strong_analysis(all_events)
+    print(f"Winter Strong performance: {len(winter_strong_performance_df)} rows")
+    print(f"Winter Strong expiring (aggregate): {len(winter_strong_expiring_df)} rows")
+    print(f"Winter Strong expiring (per-customer detail): {len(winter_strong_expiring_detail_df)} rows")
+    # Names containing "strong" -- shows how the promos really appear in the catalog
+    _strong = all_events[all_events["product_name"].fillna("").str.lower().str.contains("strong", regex=False)]
+    print("Product names containing 'strong':", _strong["product_name"].value_counts().to_dict())
 
     if os.environ.get("DEBUG_ONLY_SKIP_SHEET_WRITE") == "true":
         print("\nDEBUG_ONLY_SKIP_SHEET_WRITE is set -- skipping the actual write.")
@@ -885,6 +916,9 @@ def main():
     write_to_sheet(summer_strong_performance_df, TAB_SUMMER_STRONG_PERFORMANCE)
     write_to_sheet(summer_strong_expiring_df, TAB_SUMMER_STRONG_EXPIRING)
     write_to_sheet(summer_strong_expiring_detail_df, TAB_SUMMER_STRONG_EXPIRING_DETAIL)
+    write_to_sheet(winter_strong_performance_df, TAB_WINTER_STRONG_PERFORMANCE)
+    write_to_sheet(winter_strong_expiring_df, TAB_WINTER_STRONG_EXPIRING)
+    write_to_sheet(winter_strong_expiring_detail_df, TAB_WINTER_STRONG_EXPIRING_DETAIL)
 
 
 if __name__ == "__main__":

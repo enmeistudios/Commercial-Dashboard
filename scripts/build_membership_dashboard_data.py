@@ -80,7 +80,7 @@ HEADERS = {"Authorization": f"Bearer {os.environ['MARIANA_API_KEY']}"}
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
 # Membership types that are NOT real memberships -- excluded everywhere.
-EXCLUDED_NAME_KEYWORDS = ["1 week unlimited", "recovery", "summer strong"]
+EXCLUDED_NAME_KEYWORDS = ["1 week unlimited", "recovery", "summer strong", "winter strong"]
 
 # Exact-name matches (lowercase) for the short-term/promo Unlimited tier.
 # NOTE: "summer strong" deliberately NOT included here -- it's excluded
