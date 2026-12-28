@@ -1517,7 +1517,7 @@ let MEM_DAILY_ROWS = [];   // Membership_Daily: one row per studio per day (Week
 let CP_CANCEL_DAILY_ROWS = [];   // ClassPerformance_CancellationsDaily: one row per studio per day (Weekly Studio Report)
 let IO_LIVE_ROWS = [], IO_HISTORY_ROWS = [], IO_FLOW_ROWS = [], IO_ATTENDANCE_ROWS = [], IO_STARTER_ROWS = [], IO_EXPIRING_ROWS = [], IO_ALL_STUDIOS = [];
 let SS_PERFORMANCE_ROWS = [], SS_EXPIRING_ROWS = [], SS_EXPIRING_DETAIL_ROWS = [];
-let WS_PERFORMANCE_ROWS = [], WS_EXPIRING_ROWS = [], WS_EXPIRING_DETAIL_ROWS = [];
+let WS_PERFORMANCE_ROWS = [], WS_EXPIRING_ROWS = [], WS_EXPIRING_DETAIL_ROWS = [], WS_PURCHASE_ROWS = [], WS_PURCHASES_OK = false;
 let CP_SESSION_ROWS = [], CP_HISTORY_ROWS = [], CP_COACH_ROWS = [], CP_CANCEL_ROWS = [], CP_ALL_STUDIOS = [];
 
 const PAGES = {
@@ -2434,11 +2434,18 @@ function wrVsKpi(unit, value, target) {
   return unit === 'pct' ? `${sign}${mag.toFixed(1)}pp` : `${sign}${unit === 'dec' ? mag.toFixed(1) : mag.toFixed(1).replace(/\.0$/, '')}`;
 }
 
+// Winter Strong sales (2-week unlimited promo) in the window, by purchase date. A dash (null) if the tab is not in the Sheet yet.
+function wrWinter(studio, startIso, endIso) {
+  if (!WS_PURCHASES_OK) return null;
+  const inS = wrPick(studio);
+  return WS_PURCHASE_ROWS.filter(r => { const d = String(r.purchase_date).slice(0, 10); return inS(r.studio) && d >= startIso && d <= endIso; }).length;
+}
 function wrCompute(studio, end) {
   const { cur, prv } = wrWindows(end);
   const c = wrClassStats(studio, cur.start, cur.end), p = wrClassStats(studio, prv.start, prv.end);
   const mc = wrMembership(studio, cur.start, cur.end), mp = wrMembership(studio, prv.start, prv.end);
   const ic = wrIntro(studio, cur.start, cur.end), ip = wrIntro(studio, prv.start, prv.end);
+  const wc = wrWinter(studio, cur.start, cur.end), wp = wrWinter(studio, prv.start, prv.end);
   const c30 = wrIntroConv30(studio, cur.end), p30 = wrIntroConv30(studio, prv.end);
   const xc = wrCancelled(studio, cur.start, cur.end), xp = wrCancelled(studio, prv.start, prv.end);
   const isAll = studio === WR_ALL;
@@ -2500,6 +2507,7 @@ function wrCompute(studio, end) {
     metric('newmem', 'New memberships sold', 'count', mc ? mc.added : null, mp ? mp.added : null, true, kpiOf('count', mc ? mc.added : null, kMembers)),
     metric('intro', 'Intro offers sold', 'count', ic.sold, ip.sold, true, kpiOf('count', ic.sold, kIntro),
       { curr: ic.allStudios ? `+ ${ic.allStudios} not tied to a studio` : '', prev: ip.allStudios ? `+ ${ip.allStudios} not tied to a studio` : '' }),
+    metric('winter', 'Winter Strong', 'count', wc, wp, true, null),
     metric('conv', 'Intro offer conversion (last 30 days)', 'pct', c30.rate, p30.rate, true, null,
       { curr: c30.sold ? `${c30.converted} of ${c30.sold} buyers` : '', prev: p30.sold ? `${p30.converted} of ${p30.sold} buyers` : '' }),
   ];
@@ -3877,11 +3885,11 @@ async function init() {
 
     // Intro Offers tabs -- fetched separately with allSettled so a
     // problem here doesn't take down the rest of the dashboard
-    const [ioLiveResult, ioHistoryResult, ioFlowResult, ioAttendanceResult, ioStarterResult, ioExpiringResult, ssPerfResult, ssExpResult, ssExpDetailResult, wsPerfResult, wsExpResult, wsExpDetailResult] = await Promise.allSettled([
+    const [ioLiveResult, ioHistoryResult, ioFlowResult, ioAttendanceResult, ioStarterResult, ioExpiringResult, ssPerfResult, ssExpResult, ssExpDetailResult, wsPerfResult, wsExpResult, wsExpDetailResult, wsPurchResult] = await Promise.allSettled([
       fetchSheet('IntroOffers_Live'), fetchSheet('IntroOffers_History'), fetchSheet('IntroOffers_Flow'),
       fetchSheet('IntroOffers_Attendance'), fetchSheet('IntroOffers_Starters'), fetchSheet('IntroOffers_Expiring'),
       fetchSheet('SummerStrong_Performance'), fetchSheet('SummerStrong_Expiring'), fetchSheet('SummerStrong_Expiring_Detail'),
-      fetchSheet('WinterStrong_Performance'), fetchSheet('WinterStrong_Expiring'), fetchSheet('WinterStrong_Expiring_Detail'),
+      fetchSheet('WinterStrong_Performance'), fetchSheet('WinterStrong_Expiring'), fetchSheet('WinterStrong_Expiring_Detail'), fetchSheet('WinterStrong_Purchases'),
     ]);
     IO_LIVE_ROWS = ioLiveResult.status === 'fulfilled' ? parseGvizTable(ioLiveResult.value) : [];
     IO_HISTORY_ROWS = ioHistoryResult.status === 'fulfilled' ? parseGvizTable(ioHistoryResult.value) : [];
@@ -3894,6 +3902,8 @@ async function init() {
     SS_EXPIRING_DETAIL_ROWS = ssExpDetailResult.status === 'fulfilled' ? parseGvizTable(ssExpDetailResult.value) : [];
     WS_PERFORMANCE_ROWS = wsPerfResult.status === 'fulfilled' ? parseGvizTable(wsPerfResult.value) : [];
     WS_EXPIRING_ROWS = wsExpResult.status === 'fulfilled' ? parseGvizTable(wsExpResult.value) : [];
+    WS_PURCHASES_OK = wsPurchResult.status === 'fulfilled';
+    WS_PURCHASE_ROWS = WS_PURCHASES_OK ? parseGvizTable(wsPurchResult.value) : [];
     WS_EXPIRING_DETAIL_ROWS = wsExpDetailResult.status === 'fulfilled' ? parseGvizTable(wsExpDetailResult.value) : [];
     if (ioLiveResult.status === 'rejected') console.error('IntroOffers_Live load error:', ioLiveResult.reason);
 
