@@ -96,7 +96,7 @@ from config import (
     TAB_INTRO_LIVE, TAB_INTRO_HISTORY, TAB_INTRO_FLOW, TAB_INTRO_ATTENDANCE, TAB_INTRO_STARTERS,
     TAB_INTRO_EXPIRING, TAB_SUMMER_STRONG_PERFORMANCE, TAB_SUMMER_STRONG_EXPIRING,
     TAB_SUMMER_STRONG_EXPIRING_DETAIL, TAB_WINTER_STRONG_PERFORMANCE,
-    TAB_WINTER_STRONG_EXPIRING, TAB_WINTER_STRONG_EXPIRING_DETAIL, LOCATIONS,
+    TAB_WINTER_STRONG_EXPIRING, TAB_WINTER_STRONG_EXPIRING_DETAIL, TAB_WINTER_STRONG_PURCHASES, LOCATIONS,
 )
 
 BASE_URL = os.environ.get("MARIANA_BASE_URL", "https://enmei.marianatek.com/api")
@@ -688,6 +688,18 @@ def build_summer_strong_analysis(all_events):
     return build_promo_analysis(all_events, "Summer Strong")
 
 
+def build_winter_strong_purchases(all_events):
+    """One row per Winter Strong sale: customer_id (ID only), studio, purchase_date.
+    The Weekly Studio Report counts these inside its rolling 7-day windows."""
+    ws = all_events[_is_promo(all_events["product_name"], "winter strong")]
+    out = pd.DataFrame({
+        "customer_id": ws["user_id"].values,
+        "studio": ws["studio"].fillna("Unknown").values,
+        "purchase_date": pd.to_datetime(ws["event_date"], utc=True).dt.strftime("%Y-%m-%d").values,
+    })
+    return out.sort_values("purchase_date").reset_index(drop=True)
+
+
 def build_winter_strong_analysis(all_events):
     """Same as Summer Strong (2 weeks unlimited, ~GBP150), tracked as its own
     standalone widget with its own tabs."""
@@ -916,6 +928,7 @@ def main():
     write_to_sheet(summer_strong_performance_df, TAB_SUMMER_STRONG_PERFORMANCE)
     write_to_sheet(summer_strong_expiring_df, TAB_SUMMER_STRONG_EXPIRING)
     write_to_sheet(summer_strong_expiring_detail_df, TAB_SUMMER_STRONG_EXPIRING_DETAIL)
+    write_to_sheet(build_winter_strong_purchases(all_events), TAB_WINTER_STRONG_PURCHASES)
     write_to_sheet(winter_strong_performance_df, TAB_WINTER_STRONG_PERFORMANCE)
     write_to_sheet(winter_strong_expiring_df, TAB_WINTER_STRONG_EXPIRING)
     write_to_sheet(winter_strong_expiring_detail_df, TAB_WINTER_STRONG_EXPIRING_DETAIL)
